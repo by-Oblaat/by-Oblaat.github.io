@@ -3587,6 +3587,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
           commentLabelBox.style.display = 'flex';
           marked.setOptions({ breaks: true, headerIds: false, mangle: false });
           commentBody.innerHTML = marked.parse(textOnlyBody);
+          enforceNewTabLinksAndCleanBg(commentBody);
           appendInlineYouTubeEmbeds(commentBody, textOnlyBody);
 
           if (dashEditBtn && inlineEditBox) {
@@ -4627,6 +4628,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
 
             if (textWithoutImgs) {
               bodyEl.innerHTML = marked.parse(textWithoutImgs);
+              enforceNewTabLinksAndCleanBg(bodyEl);
               appendInlineYouTubeEmbeds(bodyEl, textWithoutImgs);
             }
 
@@ -5448,8 +5450,7 @@ ${cleanBody}`;
         const span = document.createElement('span');
         span.style[styleProp] = styleVal;
         if (styleProp === 'backgroundColor') {
-          span.style.padding = '0 3px';
-          span.style.borderRadius = '3px';
+          span.style.padding = '0';
         }
 
         if (range.collapsed) {
@@ -6199,6 +6200,25 @@ const plusAudioInput = document.getElementById('plusTrackAudioInput');
       e.stopPropagation();
       openImageLightbox(srcUrl, targetImg.alt || '확대 이미지');
     });
+
+function enforceNewTabLinksAndCleanBg(containerEl) {
+      if (!containerEl) return;
+      containerEl.querySelectorAll('a[href]').forEach((aEl) => {
+        const href = aEl.getAttribute('href') || '';
+        if (href && !href.startsWith('#') && !href.toLowerCase().startsWith('javascript:')) {
+          aEl.setAttribute('target', '_blank');
+          aEl.setAttribute('rel', 'noopener noreferrer');
+        }
+      });
+      containerEl.querySelectorAll('span[style]').forEach((sp) => {
+        if (sp.style.borderRadius) {
+          sp.style.borderRadius = '';
+        }
+        if (sp.style.backgroundColor && sp.style.padding) {
+          sp.style.padding = '0';
+        }
+      });
+    }
 
 function extractAllYouTubeIdsFromText(rawText) {
       if (!rawText) return [];

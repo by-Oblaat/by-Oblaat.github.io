@@ -3799,7 +3799,11 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
             arrowSpan.textContent = '+';
 
             const titleTextSpan = document.createElement('span');
-            titleTextSpan.textContent = extractedTitle;
+            if (extractedTitle) {
+              titleTextSpan.textContent = extractedTitle;
+            } else {
+              titleTextSpan.style.display = 'none';
+            }
 
             titleBtn.appendChild(arrowSpan);
             titleBtn.appendChild(titleTextSpan);
@@ -3854,7 +3858,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
             const replyTitleInput = document.createElement('input');
             replyTitleInput.type = 'text';
             replyTitleInput.className = 'thread-new-title-input';
-            replyTitleInput.placeholder = '연결할 스레드 제목을 입력하세요';
+            replyTitleInput.placeholder = '타래 제목을 입력하세요 (비워두면 제목이 표시되지 않습니다)';
 
             const replyTextareaId = `threadReplyTextarea_${currentIndex}_${rawIdx}`;
             const replyToolbar = document.createElement('div');
@@ -3977,6 +3981,8 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
               document.querySelectorAll('.thread-reply-btn').forEach(b => { b.classList.remove('active'); });
               if (isHidden) {
                 itemEl.classList.add('expanded');
+                collapsibleBody.style.display = 'block';
+                replyTitleInput.value = '';
                 replyBox.style.display = 'flex';
                 replyBtn.classList.add('active');
                 replyStatus.textContent = '';
@@ -4105,7 +4111,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
             const editTitleInput = document.createElement('input');
             editTitleInput.type = 'text';
             editTitleInput.className = 'thread-edit-title-input';
-            editTitleInput.placeholder = '스레드 제목을 입력하세요';
+            editTitleInput.placeholder = '스레드 제목을 입력하세요 (비워두면 제목이 표시되지 않습니다)';
             editTitleInput.value = extractedTitle;
 
             const parentSelectRow = document.createElement('div');
@@ -4312,6 +4318,13 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
             moveThreadDownBtn.title = '아래로 이동';
             moveThreadDownBtn.disabled = siblingIdx >= siblingList.length - 1;
 
+            const moveThreadBottomBtn = document.createElement('button');
+            moveThreadBottomBtn.type = 'button';
+            moveThreadBottomBtn.className = 'thread-edit-cancel';
+            moveThreadBottomBtn.textContent = '⤓';
+            moveThreadBottomBtn.title = '최하단으로 이동';
+            moveThreadBottomBtn.disabled = siblingIdx >= siblingList.length - 1;
+
             const reorderSiblingThread = async (targetSiblingIdx) => {
               if (targetSiblingIdx < 0 || targetSiblingIdx >= siblingList.length || targetSiblingIdx === siblingIdx) return;
               const token = ghTokenInput.value.trim();
@@ -4327,6 +4340,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
               moveThreadTopBtn.disabled = true;
               moveThreadUpBtn.disabled = true;
               moveThreadDownBtn.disabled = true;
+              moveThreadBottomBtn.disabled = true;
               deleteThreadBtn.disabled = true;
               saveEditBtn.disabled = true;
               cancelEditBtn.disabled = true;
@@ -4372,6 +4386,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
                 moveThreadTopBtn.disabled = siblingIdx <= 0;
                 moveThreadUpBtn.disabled = siblingIdx <= 0;
                 moveThreadDownBtn.disabled = siblingIdx >= siblingList.length - 1;
+                moveThreadBottomBtn.disabled = siblingIdx >= siblingList.length - 1;
                 deleteThreadBtn.disabled = false;
                 saveEditBtn.disabled = false;
                 cancelEditBtn.disabled = false;
@@ -4389,6 +4404,10 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
             moveThreadDownBtn.onclick = (ev) => {
               ev.stopPropagation();
               reorderSiblingThread(siblingIdx + 1);
+            };
+            moveThreadBottomBtn.onclick = (ev) => {
+              ev.stopPropagation();
+              reorderSiblingThread(siblingList.length - 1);
             };
 
             const cancelEditBtn = document.createElement('button');
@@ -4460,6 +4479,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
             editActions.appendChild(moveThreadTopBtn);
             editActions.appendChild(moveThreadUpBtn);
             editActions.appendChild(moveThreadDownBtn);
+            editActions.appendChild(moveThreadBottomBtn);
             editActions.appendChild(cancelEditBtn);
             editActions.appendChild(saveEditBtn);
             editBox.appendChild(editTitleInput);

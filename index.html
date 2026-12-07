@@ -766,13 +766,21 @@
     .comment-section {
       width: 100%;
     }
+    .comment-top-bar:has(#commentLabelBox[style*="display: none"]),
+    .comment-top-bar:has(#commentLabelBox[style*="display:none"]) {
+      margin-bottom: -32px;
+    }
+    .comment-top-bar {
+      margin-bottom: -14px;
+    }
     .comment-label {
       font-size: 0.95rem;
       font-weight: 500;
       letter-spacing: 0.12em;
       color: var(--text-main);
-      margin-bottom: 14px;
+      margin-bottom: 0;
       display: flex;
+      justify-content: flex-start;
       align-items: center;
       gap: 10px;
     }
@@ -788,7 +796,7 @@
       font-size: 0.95rem;
       color: var(--text-sub);
       cursor: pointer;
-      padding: 0 3px;
+      padding: 0 3px 0 0;
       line-height: 1;
       transition: color 0.2s ease, transform 0.2s ease;
     }
@@ -2248,15 +2256,9 @@
 
       <section class="detail-drawer" id="detailDrawer">
         <div class="content-stage">
-          <div class="fade-section" id="imageSection">
-            <div class="image-frame" id="imageFrame">
-              <div class="image-placeholder">IMAGE</div>
-            </div>
-          </div>
-
-          <div class="fade-section comment-section" id="commentSection">
+          <div class="comment-top-bar" style="width:100%;">
             <div class="comment-label" id="commentLabelBox" style="display:none;">
-              <button type="button" class="comment-dash-edit-btn" id="commentDashEditBtn" title="클릭하여 코멘트 바로 수정">—</button>
+              <button type="button" class="comment-dash-edit-btn" id="commentDashEditBtn" title="클릭하여 코멘트 바로 수정">✧</button>
               <span id="activePostTitle"></span>
             </div>
             <div class="inline-comment-edit-box" id="inlineCommentEditBox" style="display:none;">
@@ -2269,6 +2271,15 @@
               </div>
               <div class="thread-edit-status" id="inlineCommentStatus"></div>
             </div>
+          </div>
+
+          <div class="fade-section" id="imageSection">
+            <div class="image-frame" id="imageFrame">
+              <div class="image-placeholder">IMAGE</div>
+            </div>
+          </div>
+
+          <div class="fade-section comment-section" id="commentSection">
             <div class="comment-body" id="commentBody"></div>
             <div class="threads-container" id="threadsContainer"></div>
 
@@ -3562,16 +3573,20 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
         const mdImgMatch = cleanComment.match(/!\[.*?\]\((.*?)\)/);
         const htmlImgMatch = cleanComment.match(/<img[^>]+src=["']([^"']+)["']/i);
         const imageFrame = document.getElementById('imageFrame');
+        const imageSectionEl = document.getElementById('imageSection');
 
         let textOnlyBody = cleanComment;
         if (mdImgMatch) {
+          if (imageSectionEl) imageSectionEl.style.display = '';
           imageFrame.innerHTML = `<img src="${mdImgMatch[1]}" alt="cover" />`;
           textOnlyBody = cleanComment.replace(mdImgMatch[0], '').trim();
         } else if (htmlImgMatch) {
+          if (imageSectionEl) imageSectionEl.style.display = '';
           imageFrame.innerHTML = `<img src="${htmlImgMatch[1]}" alt="cover" />`;
           textOnlyBody = cleanComment.replace(htmlImgMatch[0], '').trim();
         } else {
-          imageFrame.innerHTML = `<div class="image-placeholder">IMAGE</div>`;
+          imageFrame.innerHTML = '';
+          if (imageSectionEl) imageSectionEl.style.display = 'none';
         }
 
         const commentLabelBox = document.getElementById('commentLabelBox');
@@ -3583,12 +3598,18 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
         if (dashEditBtn) dashEditBtn.classList.remove('active');
 
         if (textOnlyBody.length > 0) {
-          const activePostTitleEl = document.getElementById('activePostTitle'); if (activePostTitleEl) { activePostTitleEl.textContent = ''; activePostTitleEl.style.display = 'none'; }
-          commentLabelBox.style.display = 'flex';
           marked.setOptions({ breaks: true, headerIds: false, mangle: false });
           commentBody.innerHTML = marked.parse(textOnlyBody);
           enforceNewTabLinksAndCleanBg(commentBody);
           appendInlineYouTubeEmbeds(commentBody, textOnlyBody);
+        } else {
+          commentBody.innerHTML = '';
+        }
+
+        if (post.number > 0 || textOnlyBody.length > 0) {
+          const activePostTitleEl = document.getElementById('activePostTitle');
+          if (activePostTitleEl) { activePostTitleEl.textContent = ''; activePostTitleEl.style.display = 'none'; }
+          commentLabelBox.style.display = 'flex';
 
           if (dashEditBtn && inlineEditBox) {
             dashEditBtn.onclick = (ev) => {
@@ -3618,26 +3639,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
                 if (stEl) stEl.textContent = '';
                 inlineEditBox.style.display = 'flex';
                 dashEditBtn.classList.add('active');
-            function retryActiveAudioAfterGesture() {
-      if (!isPlaying || isDiscPaused || isTrackEnded) return;
-      if (currentMediaType === 'youtube' && ytPlayer && ytPlayerReady) {
-        try {
-          ytPlayer.unMute();
-          ytPlayer.setVolume(volSlider ? Number(volSlider.value) : 50);
-          const st = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
-          if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
-            ytPlayer.playVideo();
-          }
-        } catch (e) {}
-      } else if (currentMediaType === 'mp3' && bgmAudio && currentBgmUrl && bgmAudio.paused) {
-        bgmAudio.play().catch(() => {});
-      }
-    }
-    ['pointerdown', 'keydown'].forEach((evtName) => {
-      document.addEventListener(evtName, retryActiveAudioAfterGesture, { passive: true });
-    });
-
-    initRichToolbars();
+                initRichToolbars();
                 const surf = document.querySelector('.rich-live-surface[data-for-textarea="inlineCommentTextarea"]');
                 if (surf && window.marked) {
                   surf.innerHTML = pureCommentText ? window.marked.parse(pureCommentText) : '';
@@ -3650,7 +3652,6 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
           }
         } else {
           commentLabelBox.style.display = 'none';
-          commentBody.innerHTML = '';
         }
 
         const threadsContainer = document.getElementById('threadsContainer');
@@ -6275,6 +6276,25 @@ function extractAllYouTubeIdsFromText(rawText) {
         containerEl.appendChild(wrap);
       });
     }
+
+    function retryActiveAudioAfterGesture() {
+      if (!isPlaying || isDiscPaused || isTrackEnded) return;
+      if (currentMediaType === 'youtube' && ytPlayer && ytPlayerReady) {
+        try {
+          ytPlayer.unMute();
+          ytPlayer.setVolume(volSlider ? Number(volSlider.value) : 50);
+          const st = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+          if (st !== YT.PlayerState.PLAYING && st !== YT.PlayerState.BUFFERING) {
+            ytPlayer.playVideo();
+          }
+        } catch (e) {}
+      } else if (currentMediaType === 'mp3' && bgmAudio && currentBgmUrl && bgmAudio.paused) {
+        bgmAudio.play().catch(() => {});
+      }
+    }
+    ['pointerdown', 'keydown'].forEach((evtName) => {
+      document.addEventListener(evtName, retryActiveAudioAfterGesture, { passive: true });
+    });
 
     initRichToolbars();
     fetchPosts();

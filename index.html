@@ -766,12 +766,9 @@
     .comment-section {
       width: 100%;
     }
-    .comment-top-bar:has(#commentLabelBox[style*="display: none"]),
-    .comment-top-bar:has(#commentLabelBox[style*="display:none"]) {
-      margin-bottom: -32px;
-    }
-    .comment-top-bar {
-      margin-bottom: -14px;
+    .comment-bottom-bar {
+      width: 100%;
+      margin-top: 14px;
     }
     .comment-label {
       font-size: 0.95rem;
@@ -1438,29 +1435,36 @@
       cursor: pointer;
     }
 
-    /* 타래글 작성 영역 열기용 + 버튼 */
-    .thread-open-plus-btn {
+    /* 하단 좌측 액션 버튼 행 (트랙 본문 수정 + 타래 추가 ✦) */
+    .bottom-action-row {
       margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .bottom-action-row .comment-label {
+      margin-bottom: 0;
+    }
+    /* 타래글 작성 영역 열기용 ✦ 버튼 */
+    .thread-open-plus-btn {
+      margin-top: 0;
       background: none;
-      border: 1px solid #dcdcdc;
+      border: none;
       color: var(--text-sub);
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      font-size: 1.05rem;
+      padding: 0 3px 0 0;
+      font-size: 0.95rem;
       line-height: 1;
       display: inline-flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      transition: 0.2s ease;
+      transition: color 0.2s ease, transform 0.2s ease;
       font-family: 'Gowun Batang', serif;
     }
     .thread-open-plus-btn:hover,
     .thread-open-plus-btn.active {
-      border-color: var(--line-blue);
       color: var(--line-blue);
-      background: #f4f7ff;
+      font-weight: 700;
     }
 
 
@@ -2380,11 +2384,25 @@
 
       <section class="detail-drawer" id="detailDrawer">
         <div class="content-stage">
-          <div class="comment-top-bar" style="width:100%;">
-            <div class="comment-label" id="commentLabelBox" style="display:none;">
-              <button type="button" class="comment-dash-edit-btn" id="commentDashEditBtn" title="클릭하여 코멘트 바로 수정">✧</button>
-              <span id="activePostTitle"></span>
+          <div class="fade-section" id="imageSection">
+            <div class="image-frame" id="imageFrame">
+              <div class="image-placeholder">IMAGE</div>
             </div>
+          </div>
+
+          <div class="fade-section comment-section" id="commentSection">
+            <div class="comment-body" id="commentBody"></div>
+
+            <!-- 하단 좌측: 트랙 본문 수정(✧) & 타래글 작성 열기(✦) 버튼 -->
+            <div class="bottom-action-row" id="bottomActionRow">
+              <div class="comment-label" id="commentLabelBox" style="display:none;">
+                <button type="button" class="comment-dash-edit-btn" id="commentDashEditBtn" title="클릭하여 코멘트 바로 수정">✧</button>
+                <span id="activePostTitle"></span>
+              </div>
+              <button type="button" class="thread-open-plus-btn" id="threadOpenPlusBtn" title="클릭하여 타래글 작성 열기" style="display:none;">✦</button>
+            </div>
+
+            <!-- 트랙 본문 인라인 수정 박스 -->
             <div class="inline-comment-edit-box" id="inlineCommentEditBox" style="display:none;">
               <input type="text" class="thread-edit-title-input" id="inlineCommentTitleInput" placeholder="트랙 제목을 입력하세요" />
               <div class="rich-mini-toolbar" data-target="inlineCommentTextarea"></div>
@@ -2401,20 +2419,6 @@
               </div>
               <div class="thread-edit-status" id="inlineCommentStatus"></div>
             </div>
-          </div>
-
-          <div class="fade-section" id="imageSection">
-            <div class="image-frame" id="imageFrame">
-              <div class="image-placeholder">IMAGE</div>
-            </div>
-          </div>
-
-          <div class="fade-section comment-section" id="commentSection">
-            <div class="comment-body" id="commentBody"></div>
-            <div class="threads-container" id="threadsContainer"></div>
-
-            <!-- 타래글 작성 영역 열기용 + 버튼 -->
-            <button type="button" class="thread-open-plus-btn" id="threadOpenPlusBtn" title="클릭하여 타래글 작성 열기" style="display:none;">+</button>
 
             <!-- 타래글 작성 박스 -->
             <div class="thread-write-box" id="threadWriteBox" style="display:none;">
@@ -2434,6 +2438,8 @@
               </div>
               <div id="threadStatus" style="font-size:0.75rem; color:var(--line-orange);"></div>
             </div>
+
+            <div class="threads-container" id="threadsContainer"></div>
           </div>
         </div>
       </section>

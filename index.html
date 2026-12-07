@@ -1503,6 +1503,130 @@
     .rich-source-toggle:hover {
       color: var(--line-blue);
     }
+.rich-upload-status {
+      font-size: 0.74rem;
+      color: var(--line-blue);
+      min-height: 0;
+      line-height: 1.4;
+    }
+    .rich-upload-status:empty {
+      display: none;
+    }
+    .rich-live-surface img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 8px 0;
+      border-radius: 6px;
+    }
+    .comment-attached-imgs-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      border: 1px dashed #c8d6f5;
+      background: #ffffff;
+      border-radius: 6px;
+    }
+    .comment-attached-imgs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.76rem;
+      color: var(--text-sub);
+      font-weight: 500;
+    }
+    .comment-attached-imgs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .comment-attached-img-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 6px;
+      border: 1px solid #eef1f7;
+      border-radius: 4px;
+      background: #fafbff;
+      font-size: 0.76rem;
+    }
+    .comment-attached-img-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+    .comment-attached-img-thumb {
+      width: 36px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin: 0 !important;
+      border: 1px solid #e4e8f2;
+    }
+    .comment-attached-img-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1;
+    }
+    .comment-attached-img-tag {
+      font-size: 0.68rem;
+      color: var(--line-blue);
+      font-weight: 600;
+    }
+    .comment-attached-img-url {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--text-sub);
+      font-size: 0.73rem;
+    }
+    .comment-attached-img-del {
+      background: #ffffff;
+      border: 1px solid #e2c5be;
+      color: var(--line-orange);
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      border-radius: 4px;
+      flex-shrink: 0;
+      font-family: 'Gowun Batang', serif;
+      transition: 0.15s ease;
+    }
+    .comment-attached-img-del:hover {
+      background: #fff4f1;
+    }
+.comment-attached-img-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .comment-attached-img-replace {
+      background: #ffffff;
+      border: 1px solid #c8d6f5;
+      color: var(--line-blue);
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      cursor: pointer;
+      border-radius: 4px;
+      flex-shrink: 0;
+      font-family: 'Gowun Batang', serif;
+      transition: 0.15s ease;
+    }
+    .comment-attached-img-replace:hover {
+      background: #f4f7ff;
+    }
+    .comment-attached-img-replace:disabled,
+    .comment-attached-img-del:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
 
         .rich-mini-toolbar {
       display: flex;
@@ -2264,7 +2388,13 @@
             <div class="inline-comment-edit-box" id="inlineCommentEditBox" style="display:none;">
               <input type="text" class="thread-edit-title-input" id="inlineCommentTitleInput" placeholder="트랙 제목을 입력하세요" />
               <div class="rich-mini-toolbar" data-target="inlineCommentTextarea"></div>
-              <textarea class="thread-edit-textarea" id="inlineCommentTextarea" placeholder="코멘트 내용을 입력하세요"></textarea>
+              <textarea class="thread-edit-textarea" id="inlineCommentTextarea" placeholder="코멘트 내용을 입력하세요 (툴바의 IMG 버튼으로 원하는 위치에 이미지 삽입 가능)"></textarea>
+              <div class="comment-attached-imgs-panel" id="inlineAttachedImgsPanel">
+                <div class="comment-attached-imgs-header">
+                  <span>첨부된 이미지 목록 (삭제 가능)</span>
+                </div>
+                <div class="comment-attached-imgs-list" id="inlineAttachedImgsList"></div>
+              </div>
               <div class="thread-edit-actions">
                 <button type="button" class="thread-edit-cancel" id="cancelInlineCommentBtn">취소</button>
                 <button type="button" class="thread-edit-save" id="saveInlineCommentBtn">저장</button>
@@ -2390,9 +2520,16 @@
         </div>
 
         <div class="writer-field">
-          <label>COMMENT (메인 코멘트 본문)</label>
+          <label>COMMENT (메인 코멘트 본문 · 툴바 IMG 버튼으로 원하는 위치에 이미지 삽입 가능)</label>
           <div class="rich-mini-toolbar" data-target="postBodyInput"></div>
           <textarea class="writer-textarea" id="postBodyInput" placeholder="코멘트 내용을 입력하세요 (선택 사항)"></textarea>
+        </div>
+
+        <div class="comment-attached-imgs-panel" id="managerAttachedImgsPanel" style="display:none;">
+          <div class="comment-attached-imgs-header">
+            <span>현재 트랙에 첨부된 이미지 (삭제 가능)</span>
+          </div>
+          <div class="comment-attached-imgs-list" id="managerAttachedImgsList"></div>
         </div>
 
         <button class="writer-submit" id="publishBtn">발행하기 (PUBLISH)</button>
@@ -3562,28 +3699,30 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
         let commentPart = parts[0] || '';
         let threadPart = parts[1] || '';
 
+        const explicitBodyImg = extractMetaUrl(commentPart, 'bodyimg', '');
         const cleanComment = commentPart
           .replace(/^cover:\s*.+$/gim, '')
           .replace(/^vinyl:\s*.+$/gim, '')
           .replace(/^bgm:\s*.+$/gim, '')
           .replace(/^yt:\s*.+$/gim, '')
           .replace(/^order:\s*.+$/gim, '')
+          .replace(/^bodyimg:\s*.+$/gim, '')
           .trim();
 
-        const mdImgMatch = cleanComment.match(/!\[.*?\]\((.*?)\)/);
-        const htmlImgMatch = cleanComment.match(/<img[^>]+src=["']([^"']+)["']/i);
+        // Only treat a standalone `![image](url)` at the very start of the post (or explicit `bodyimg:`) as the top banner image;
+        // any images placed inline within text or HTML stay in their exact position inside `#commentBody`!
+        const leadingMdImgMatch = !explicitBodyImg ? cleanComment.match(/^!\[[^\]]*\]\(([^)]+)\)(?:\s*\n+|$)/) : null;
+        const topBannerImgUrl = explicitBodyImg || (leadingMdImgMatch ? leadingMdImgMatch[1].trim() : '');
         const imageFrame = document.getElementById('imageFrame');
         const imageSectionEl = document.getElementById('imageSection');
 
         let textOnlyBody = cleanComment;
-        if (mdImgMatch) {
+        if (topBannerImgUrl) {
           if (imageSectionEl) imageSectionEl.style.display = '';
-          imageFrame.innerHTML = `<img src="${mdImgMatch[1]}" alt="cover" />`;
-          textOnlyBody = cleanComment.replace(mdImgMatch[0], '').trim();
-        } else if (htmlImgMatch) {
-          if (imageSectionEl) imageSectionEl.style.display = '';
-          imageFrame.innerHTML = `<img src="${htmlImgMatch[1]}" alt="cover" />`;
-          textOnlyBody = cleanComment.replace(htmlImgMatch[0], '').trim();
+          imageFrame.innerHTML = `<img src="${topBannerImgUrl}" alt="cover" />`;
+          if (leadingMdImgMatch) {
+            textOnlyBody = cleanComment.slice(leadingMdImgMatch[0].length).trim();
+          }
         } else {
           imageFrame.innerHTML = '';
           if (imageSectionEl) imageSectionEl.style.display = 'none';
@@ -3618,15 +3757,18 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
               if (isHidden) {
                 const rawFull = post.body || '';
                 const headOnly = rawFull.split('---threads---')[0] || '';
+                const expTopImg = extractMetaUrl(headOnly, 'bodyimg', '');
                 const cleanWithoutMeta = headOnly
                   .replace(/^cover:\s*.+$/gim, '')
                   .replace(/^vinyl:\s*.+$/gim, '')
                   .replace(/^bgm:\s*.+$/gim, '')
                   .replace(/^yt:\s*.+$/gim, '')
                   .replace(/^order:\s*.+$/gim, '')
+                  .replace(/^bodyimg:\s*.+$/gim, '')
                   .trim();
-                const mdImgM = cleanWithoutMeta.match(/!\[.*?\]\((.*?)\)/);
-                const pureCommentText = mdImgM ? cleanWithoutMeta.replace(mdImgM[0], '').trim() : cleanWithoutMeta;
+                const leadImgM = !expTopImg ? cleanWithoutMeta.match(/^!\[[^\]]*\]\(([^)]+)\)(?:\s*\n+|$)/) : null;
+                window._inlineTopBannerImg = expTopImg || (leadImgM ? leadImgM[1].trim() : '');
+                const pureCommentText = leadImgM ? cleanWithoutMeta.slice(leadImgM[0].length).trim() : cleanWithoutMeta;
 
                 const titleInp = document.getElementById('inlineCommentTitleInput');
                 const taInp = document.getElementById('inlineCommentTextarea');
@@ -3644,6 +3786,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
                 if (surf && window.marked) {
                   surf.innerHTML = pureCommentText ? window.marked.parse(pureCommentText) : '';
                 }
+                refreshInlineAttachedImagesUI();
               } else {
                 inlineEditBox.style.display = 'none';
                 dashEditBtn.classList.remove('active');
@@ -5193,6 +5336,7 @@ ${cleanBody}`;
       const bgmUrl = extractMetaUrl(raw, 'bgm', '');
       const ytUrl = extractMetaUrl(raw, 'yt', '');
       const orderVal = extractMetaUrl(raw, 'order', '');
+      const explicitBodyImgUrl = extractMetaUrl(raw, 'bodyimg', '');
 
       let commentPart = raw;
       const parts = raw.split('---threads---');
@@ -5202,15 +5346,18 @@ ${cleanBody}`;
         .replace(/^cover:\s*.+$/gim, '')
         .replace(/^vinyl:\s*.+$/gim, '')
         .replace(/^bgm:\s*.+$/gim, '')
-          .replace(/^yt:\s*.+$/gim, '')
+        .replace(/^yt:\s*.+$/gim, '')
         .replace(/^order:\s*.+$/gim, '')
+        .replace(/^bodyimg:\s*.+$/gim, '')
         .trim();
 
-      const mdImgMatch = cleanWithoutMeta.match(/!\[.*?\]\((.*?)\)/);
-      const bodyImgUrl = mdImgMatch ? mdImgMatch[1] : '';
-      const pureText = mdImgMatch ? cleanWithoutMeta.replace(mdImgMatch[0], '').trim() : cleanWithoutMeta;
+      const leadImgMatch = !explicitBodyImgUrl ? cleanWithoutMeta.match(/^!\[[^\]]*\]\(([^)]+)\)(?:\s*\n+|$)/) : null;
+      const bodyImgUrl = explicitBodyImgUrl || (leadImgMatch ? leadImgMatch[1].trim() : '');
+      const pureText = leadImgMatch ? cleanWithoutMeta.slice(leadImgMatch[0].length).trim() : cleanWithoutMeta;
 
       preservedAssets = { cover: coverUrl, vinyl: vinylUrl, bodyImg: bodyImgUrl, bgm: bgmUrl, yt: ytUrl, order: orderVal };
+      const bodyImgNote = document.getElementById('existingBodyImgNote');
+      if (bodyImgNote) bodyImgNote.textContent = bodyImgUrl ? '상단 대표 이미지 등록됨 (하단 목록에서 삭제 가능)' : '';
       const bgmNote = document.getElementById('existingBgmNote');
       if (bgmNote) bgmNote.textContent = bgmUrl ? '기존 BGM 파일 유지됨 (새 파일 선택 시 교체)' : '';
       const ytInp = document.getElementById('ytLinkInput');
@@ -5219,6 +5366,7 @@ ${cleanBody}`;
       document.getElementById('postTitleInput').value = post.title;
       document.getElementById('postBodyInput').value = pureText;
       document.querySelectorAll('.rich-live-surface').forEach(s => { if (s.dataset.forTextarea === 'postBodyInput' || s.dataset.forTextarea === 'newThreadInput') { const srcTa = document.getElementById(s.dataset.forTextarea); if (srcTa && window.marked) s.innerHTML = srcTa.value.trim() ? window.marked.parse(srcTa.value.trim()) : ''; } });
+      refreshManagerAttachedImagesUI();
       const cat = post.labels[0] ? post.labels[0].name.trim().toUpperCase() : 'MADE';
       setCategorySelection(cat === 'LOVE' || cat === 'AND' ? 'LOVE' : (cat === 'PLUS' || cat === 'MUSIC' ? 'PLUS' : 'MADE'));
 
@@ -5237,6 +5385,9 @@ ${cleanBody}`;
       document.getElementById('coverFileInput').value = '';
       document.getElementById('vinylFileInput').value = '';
       document.getElementById('bodyImgFileInput').value = '';
+      const bodyImgNote = document.getElementById('existingBodyImgNote');
+      if (bodyImgNote) bodyImgNote.textContent = '';
+      refreshManagerAttachedImagesUI();
       const bgmInp = document.getElementById('bgmFileInput');
       if (bgmInp) bgmInp.value = '';
       const bgmNote = document.getElementById('existingBgmNote');
@@ -5293,7 +5444,12 @@ ${cleanBody}`;
     document.getElementById('publishBtn').onclick = async () => {
       const token = ghTokenInput.value.trim();
       const title = document.getElementById('postTitleInput').value.trim();
-      const rawBody = document.getElementById('postBodyInput').value.trim();
+      const postBodyTa = document.getElementById('postBodyInput');
+      const postBodySurf = document.querySelector('.rich-live-surface[data-for-textarea="postBodyInput"]');
+      if (postBodySurf && postBodyTa && postBodyTa.style.display === 'none') {
+        postBodyTa.value = serializeRichSurfaceContent(postBodySurf);
+      }
+      const rawBody = postBodyTa.value.trim();
       const coverFile = document.getElementById('coverFileInput').files[0];
       const vinylFile = document.getElementById('vinylFileInput').files[0];
       const bodyImgFile = document.getElementById('bodyImgFileInput').files[0];
@@ -5328,9 +5484,9 @@ ${cleanBody}`;
 
         if (bodyImgFile) {
           const bodyImgUrl = await uploadImageToGitHub(bodyImgFile, token);
-          finalBodyParts.push(`![image](${bodyImgUrl})`);
+          finalBodyParts.push(`bodyimg: ${bodyImgUrl}`);
         } else if (preservedAssets.bodyImg) {
-          finalBodyParts.push(`![image](${preservedAssets.bodyImg})`);
+          finalBodyParts.push(`bodyimg: ${preservedAssets.bodyImg}`);
         }
 
         const ytInputVal = (document.getElementById('ytLinkInput')?.value || '').trim();
@@ -5380,6 +5536,306 @@ ${cleanBody}`;
       }
     };
 
+    function serializeRichSurfaceContent(surfaceEl) {
+      if (!surfaceEl) return '';
+      let out = '';
+      surfaceEl.childNodes.forEach((node) => {
+        if (node.nodeType === Node.TEXT_NODE) {
+          out += node.textContent;
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+          const tag = node.tagName.toLowerCase();
+          if (tag === 'br') {
+            out += '\n';
+            return;
+          }
+          if (tag === 'img') {
+            const srcAttr = node.getAttribute('src') || '';
+            if (srcAttr) {
+              const prefix = out && !out.endsWith('\n') ? '\n\n' : '';
+              out += `${prefix}![image](${srcAttr})\n\n`;
+            }
+            return;
+          }
+          const inner = serializeRichSurfaceContent(node);
+          if (tag === 'b' || tag === 'strong') {
+            out += `**${inner}**`;
+          } else if (tag === 'i' || tag === 'em') {
+            out += `*${inner}*`;
+          } else if (tag === 'u') {
+            out += `<u>${inner}</u>`;
+          } else if (tag === 'a') {
+            const href = node.getAttribute('href') || '';
+            out += href ? `[${inner || href}](${href})` : inner;
+          } else if (tag === 'span') {
+            const styleAttr = node.getAttribute('style') || '';
+            out += styleAttr ? `<span style="${styleAttr}">${inner}</span>` : inner;
+          } else if (tag === 'div' || tag === 'p') {
+            const prefix = out && !out.endsWith('\n') ? '\n' : '';
+            out += `${prefix}${inner}\n`;
+          } else {
+            out += inner;
+          }
+        }
+      });
+      return out.replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function extractAllImageUrlsFromText(rawText) {
+      if (!rawText) return [];
+      const urls = [];
+      const mdRe = /!\[[^\]]*\]\(([^)]+)\)/g;
+      let m;
+      while ((m = mdRe.exec(rawText)) !== null) {
+        if (m[1]) urls.push({ type: 'md', raw: m[0], url: m[1].trim() });
+      }
+      const htmlRe = /<img[^>]+src=["']([^"']+)["'][^>]*>/gi;
+      let hm;
+      while ((hm = htmlRe.exec(rawText)) !== null) {
+        if (hm[1]) urls.push({ type: 'html', raw: hm[0], url: hm[1].trim() });
+      }
+      return urls;
+    }
+
+    function removeOneImageOccurrenceFromText(rawText, targetUrl, occurrenceIndex) {
+      let currentOcc = 0;
+      const combinedRe = /(!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["'][^>]*>)/gi;
+      return rawText.replace(combinedRe, (fullMatch, _g1, mdUrl, htmlUrl) => {
+        const u = (mdUrl || htmlUrl || '').trim();
+        if (u === targetUrl) {
+          if (currentOcc === occurrenceIndex) {
+            currentOcc++;
+            return '';
+          }
+          currentOcc++;
+        }
+        return fullMatch;
+      }).replace(/\n{3,}/g, '\n\n').trim();
+    }
+
+    function replaceOneImageOccurrenceInText(rawText, targetUrl, occurrenceIndex, newUrl) {
+      let currentOcc = 0;
+      const combinedRe = /(!\[([^\]]*)\]\(([^)]+)\)|<img([^>]+)src=["']([^"']+)["']([^>]*)>)/gi;
+      return rawText.replace(combinedRe, (fullMatch, _all, mdAlt, mdUrl, hPre, hUrl, hPost) => {
+        const u = (mdUrl || hUrl || '').trim();
+        if (u === targetUrl) {
+          const idxMatched = currentOcc === occurrenceIndex;
+          currentOcc++;
+          if (idxMatched) {
+            if (mdUrl !== undefined) {
+              return `![${mdAlt || 'image'}](${newUrl})`;
+            }
+            return `<img${hPre}src="${newUrl}"${hPost}>`;
+          }
+        }
+        return fullMatch;
+      });
+    }
+
+    async function pickAndUploadReplacementImage(onUploaded, repBtn, delBtn, statusTargetEl) {
+      const token = (ghTokenInput && ghTokenInput.value.trim()) || safeGetStorage('oblaat_gh_token') || '';
+      if (!token) {
+        if (statusTargetEl) statusTargetEl.textContent = '이미지를 교체하려면 GitHub Token을 먼저 입력해 주세요.';
+        return;
+      }
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.accept = 'image/*';
+      picker.onchange = async (ev) => {
+        const file = ev.target.files && ev.target.files[0];
+        if (!file) return;
+        if (repBtn) repBtn.disabled = true;
+        if (delBtn) delBtn.disabled = true;
+        if (statusTargetEl) statusTargetEl.textContent = '새 이미지 업로드 및 교체 중...';
+        try {
+          const uploadedUrl = await uploadImageToGitHub(file, token);
+          await onUploaded(uploadedUrl);
+          if (statusTargetEl) {
+            statusTargetEl.textContent = '이미지가 교체되었습니다! (저장 버튼을 누르면 반영됩니다)';
+            setTimeout(() => { if (statusTargetEl) statusTargetEl.textContent = ''; }, 2000);
+          }
+        } catch (err) {
+          if (statusTargetEl) statusTargetEl.textContent = err.message || '이미지 교체 실패';
+        } finally {
+          if (repBtn) repBtn.disabled = false;
+          if (delBtn) delBtn.disabled = false;
+        }
+      };
+      picker.click();
+    }
+
+    function renderAttachedImageManager({ panelEl, listEl, topBannerUrl, onRemoveTopBanner, onReplaceTopBanner, getBodyText, onRemoveBodyImageAt, onReplaceBodyImageAt, statusTargetEl }) {
+      if (!panelEl || !listEl) return;
+      const inlineImgs = extractAllImageUrlsFromText(getBodyText());
+      const hasAny = Boolean(topBannerUrl) || inlineImgs.length > 0;
+      if (!hasAny) {
+        panelEl.style.display = 'none';
+        listEl.innerHTML = '';
+        return;
+      }
+      panelEl.style.display = 'flex';
+      listEl.innerHTML = '';
+
+      if (topBannerUrl) {
+        const row = document.createElement('div');
+        row.className = 'comment-attached-img-row';
+        row.innerHTML = `
+          <div class="comment-attached-img-info">
+            <img class="comment-attached-img-thumb" src="${topBannerUrl}" alt="상단 대표 이미지" />
+            <div class="comment-attached-img-meta">
+              <span class="comment-attached-img-tag">상단 대표 이미지</span>
+              <span class="comment-attached-img-url">${topBannerUrl}</span>
+            </div>
+          </div>
+          <div class="comment-attached-img-actions">
+            <button type="button" class="comment-attached-img-replace">교체</button>
+            <button type="button" class="comment-attached-img-del">삭제</button>
+          </div>
+        `;
+        const repBtn = row.querySelector('.comment-attached-img-replace');
+        const delBtn = row.querySelector('.comment-attached-img-del');
+        repBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (onReplaceTopBanner) onReplaceTopBanner(repBtn, delBtn);
+        };
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          onRemoveTopBanner();
+        };
+        listEl.appendChild(row);
+      }
+
+      const urlSeenCounts = {};
+      inlineImgs.forEach((item, idx) => {
+        const occIdx = urlSeenCounts[item.url] || 0;
+        urlSeenCounts[item.url] = occIdx + 1;
+
+        const row = document.createElement('div');
+        row.className = 'comment-attached-img-row';
+        row.innerHTML = `
+          <div class="comment-attached-img-info">
+            <img class="comment-attached-img-thumb" src="${item.url}" alt="본문 이미지 ${idx + 1}" />
+            <div class="comment-attached-img-meta">
+              <span class="comment-attached-img-tag">본문 삽입 이미지 #${idx + 1}</span>
+              <span class="comment-attached-img-url">${item.url}</span>
+            </div>
+          </div>
+          <div class="comment-attached-img-actions">
+            <button type="button" class="comment-attached-img-replace">교체</button>
+            <button type="button" class="comment-attached-img-del">삭제</button>
+          </div>
+        `;
+        const repBtn = row.querySelector('.comment-attached-img-replace');
+        const delBtn = row.querySelector('.comment-attached-img-del');
+        repBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (onReplaceBodyImageAt) onReplaceBodyImageAt(item.url, occIdx, repBtn, delBtn);
+        };
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          onRemoveBodyImageAt(item.url, occIdx);
+        };
+        listEl.appendChild(row);
+      });
+    }
+
+    function refreshManagerAttachedImagesUI() {
+      const panelEl = document.getElementById('managerAttachedImgsPanel');
+      const listEl = document.getElementById('managerAttachedImgsList');
+      const ta = document.getElementById('postBodyInput');
+      const surf = document.querySelector('.rich-live-surface[data-for-textarea="postBodyInput"]');
+      const statusTargetEl = document.getElementById('writerStatus');
+      if (!panelEl || !listEl || !ta) return;
+
+      if (surf && ta.style.display === 'none') {
+        ta.value = serializeRichSurfaceContent(surf);
+      }
+
+      renderAttachedImageManager({
+        panelEl,
+        listEl,
+        statusTargetEl,
+        topBannerUrl: preservedAssets.bodyImg || '',
+        onRemoveTopBanner: () => {
+          preservedAssets.bodyImg = '';
+          const note = document.getElementById('existingBodyImgNote');
+          if (note) note.textContent = '상단 대표 이미지 삭제됨 (수정 완료 시 반영)';
+          refreshManagerAttachedImagesUI();
+        },
+        onReplaceTopBanner: (repBtn, delBtn) => {
+          pickAndUploadReplacementImage((newUrl) => {
+            preservedAssets.bodyImg = newUrl;
+            const note = document.getElementById('existingBodyImgNote');
+            if (note) note.textContent = '상단 대표 이미지 교체됨 (수정 완료 시 반영)';
+            refreshManagerAttachedImagesUI();
+          }, repBtn, delBtn, statusTargetEl);
+        },
+        getBodyText: () => ta.value || '',
+        onRemoveBodyImageAt: (targetUrl, occIdx) => {
+          ta.value = removeOneImageOccurrenceFromText(ta.value || '', targetUrl, occIdx);
+          if (surf && window.marked) {
+            surf.innerHTML = ta.value.trim() ? window.marked.parse(ta.value.trim()) : '';
+          }
+          refreshManagerAttachedImagesUI();
+        },
+        onReplaceBodyImageAt: (targetUrl, occIdx, repBtn, delBtn) => {
+          pickAndUploadReplacementImage((newUrl) => {
+            ta.value = replaceOneImageOccurrenceInText(ta.value || '', targetUrl, occIdx, newUrl);
+            if (surf && window.marked) {
+              surf.innerHTML = ta.value.trim() ? window.marked.parse(ta.value.trim()) : '';
+            }
+            refreshManagerAttachedImagesUI();
+          }, repBtn, delBtn, statusTargetEl);
+        }
+      });
+    }
+
+    function refreshInlineAttachedImagesUI() {
+      const panelEl = document.getElementById('inlineAttachedImgsPanel');
+      const listEl = document.getElementById('inlineAttachedImgsList');
+      const ta = document.getElementById('inlineCommentTextarea');
+      const surf = document.querySelector('.rich-live-surface[data-for-textarea="inlineCommentTextarea"]');
+      const statusTargetEl = document.getElementById('inlineCommentStatus');
+      if (!panelEl || !listEl || !ta) return;
+
+      if (surf && ta.style.display === 'none') {
+        ta.value = serializeRichSurfaceContent(surf);
+      }
+
+      renderAttachedImageManager({
+        panelEl,
+        listEl,
+        statusTargetEl,
+        topBannerUrl: window._inlineTopBannerImg || '',
+        onRemoveTopBanner: () => {
+          window._inlineTopBannerImg = '';
+          refreshInlineAttachedImagesUI();
+        },
+        onReplaceTopBanner: (repBtn, delBtn) => {
+          pickAndUploadReplacementImage((newUrl) => {
+            window._inlineTopBannerImg = newUrl;
+            refreshInlineAttachedImagesUI();
+          }, repBtn, delBtn, statusTargetEl);
+        },
+        getBodyText: () => ta.value || '',
+        onRemoveBodyImageAt: (targetUrl, occIdx) => {
+          ta.value = removeOneImageOccurrenceFromText(ta.value || '', targetUrl, occIdx);
+          if (surf && window.marked) {
+            surf.innerHTML = ta.value.trim() ? window.marked.parse(ta.value.trim()) : '';
+          }
+          refreshInlineAttachedImagesUI();
+        },
+        onReplaceBodyImageAt: (targetUrl, occIdx, repBtn, delBtn) => {
+          pickAndUploadReplacementImage((newUrl) => {
+            ta.value = replaceOneImageOccurrenceInText(ta.value || '', targetUrl, occIdx, newUrl);
+            if (surf && window.marked) {
+              surf.innerHTML = ta.value.trim() ? window.marked.parse(ta.value.trim()) : '';
+            }
+            refreshInlineAttachedImagesUI();
+          }, repBtn, delBtn, statusTargetEl);
+        }
+      });
+    }
+
     function initRichToolbars() {
       const fontOptions = [
         { label: '폰트', value: '' },
@@ -5406,39 +5862,7 @@ ${cleanBody}`;
       ];
 
       function serializeSurfaceToMarkdown(surfaceEl) {
-        if (!surfaceEl) return '';
-        let out = '';
-        surfaceEl.childNodes.forEach((node) => {
-          if (node.nodeType === Node.TEXT_NODE) {
-            out += node.textContent;
-          } else if (node.nodeType === Node.ELEMENT_NODE) {
-            const tag = node.tagName.toLowerCase();
-            if (tag === 'br') {
-              out += '\n';
-              return;
-            }
-            const inner = serializeSurfaceToMarkdown(node);
-            if (tag === 'b' || tag === 'strong') {
-              out += `**${inner}**`;
-            } else if (tag === 'i' || tag === 'em') {
-              out += `*${inner}*`;
-            } else if (tag === 'u') {
-              out += `<u>${inner}</u>`;
-            } else if (tag === 'a') {
-              const href = node.getAttribute('href') || '';
-              out += href ? `[${inner || href}](${href})` : inner;
-            } else if (tag === 'span') {
-              const styleAttr = node.getAttribute('style') || '';
-              out += styleAttr ? `<span style="${styleAttr}">${inner}</span>` : inner;
-            } else if (tag === 'div' || tag === 'p') {
-              const prefix = out && !out.endsWith('\n') ? '\n' : '';
-              out += `${prefix}${inner}\n`;
-            } else {
-              out += inner;
-            }
-          }
-        });
-        return out.replace(/\n{3,}/g, '\n\n').trim();
+        return serializeRichSurfaceContent(surfaceEl);
       }
 
       function renderMarkdownIntoSurface(surfaceEl, rawVal) {
@@ -5537,6 +5961,9 @@ ${cleanBody}`;
         surfaceEl.dataset.forTextarea = targetId;
         surfaceEl.dataset.placeholder = ta.getAttribute('placeholder') || '';
 
+        const uploadStatusEl = document.createElement('div');
+        uploadStatusEl.className = 'rich-upload-status';
+
         const sourceToggleBtn = document.createElement('button');
         sourceToggleBtn.type = 'button';
         sourceToggleBtn.className = 'rich-source-toggle';
@@ -5544,19 +5971,137 @@ ${cleanBody}`;
 
         ta.style.display = 'none';
         wrapEl.appendChild(surfaceEl);
+        wrapEl.appendChild(uploadStatusEl);
         wrapEl.appendChild(sourceToggleBtn);
         wrapEl.appendChild(ta);
+
+        let savedRange = null;
+        const captureSurfaceSelection = () => {
+          const sel = window.getSelection();
+          if (sel && sel.rangeCount > 0 && surfaceEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+            savedRange = sel.getRangeAt(0).cloneRange();
+          }
+        };
+        ['keyup', 'mouseup', 'input', 'focus'].forEach((evt) => {
+          surfaceEl.addEventListener(evt, captureSurfaceSelection);
+        });
+
+        const notifyAttachedLists = () => {
+          if (targetId === 'postBodyInput') refreshManagerAttachedImagesUI();
+          else if (targetId === 'inlineCommentTextarea') refreshInlineAttachedImagesUI();
+        };
+
+        const insertImageUrlAtCursor = (url) => {
+          if (ta.style.display !== 'none') {
+            const start = ta.selectionStart ?? ta.value.length;
+            const end = ta.selectionEnd ?? ta.value.length;
+            const mdTag = `\n![image](${url})\n`;
+            ta.value = ta.value.slice(0, start) + mdTag + ta.value.slice(end);
+            renderMarkdownIntoSurface(surfaceEl, ta.value);
+            notifyAttachedLists();
+            return;
+          }
+          surfaceEl.focus();
+          const sel = window.getSelection();
+          let range = savedRange;
+          if (!range || !surfaceEl.contains(range.commonAncestorContainer)) {
+            if (sel && sel.rangeCount > 0 && surfaceEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+              range = sel.getRangeAt(0);
+            } else {
+              range = document.createRange();
+              range.selectNodeContents(surfaceEl);
+              range.collapse(false);
+            }
+          }
+          if (!range.collapsed) range.deleteContents();
+
+          const imgEl = document.createElement('img');
+          imgEl.src = url;
+          imgEl.alt = '첨부 이미지';
+          imgEl.style.maxWidth = '100%';
+          imgEl.style.margin = '8px 0';
+          imgEl.style.borderRadius = '6px';
+          imgEl.style.display = 'block';
+
+          const afterBreak = document.createElement('br');
+          range.insertNode(afterBreak);
+          range.insertNode(imgEl);
+
+          const nextRange = document.createRange();
+          nextRange.setStartAfter(afterBreak);
+          nextRange.collapse(true);
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(nextRange);
+          }
+          savedRange = nextRange.cloneRange();
+          ta.value = serializeSurfaceToMarkdown(surfaceEl);
+          notifyAttachedLists();
+        };
+
+        const handleInlineImageFiles = async (filesList) => {
+          const files = Array.from(filesList || []).filter(f => f && f.type && f.type.startsWith('image/'));
+          if (files.length === 0) return;
+          const token = (ghTokenInput && ghTokenInput.value.trim()) || safeGetStorage('oblaat_gh_token') || '';
+          if (!token) {
+            uploadStatusEl.textContent = '이미지를 삽입하려면 GitHub Token을 먼저 입력해 주세요.';
+            setTimeout(() => { uploadStatusEl.textContent = ''; }, 2600);
+            return;
+          }
+          try {
+            for (let i = 0; i < files.length; i++) {
+              uploadStatusEl.textContent = `이미지 업로드 중 (${i + 1}/${files.length})...`;
+              const uploadedUrl = await uploadImageToGitHub(files[i], token);
+              insertImageUrlAtCursor(uploadedUrl);
+            }
+            uploadStatusEl.textContent = `이미지 ${files.length}장 삽입 완료!`;
+            setTimeout(() => { uploadStatusEl.textContent = ''; }, 1600);
+          } catch (err) {
+            uploadStatusEl.textContent = err.message || '이미지 업로드 실패';
+            setTimeout(() => { uploadStatusEl.textContent = ''; }, 2600);
+          }
+        };
+
+        surfaceEl.addEventListener('paste', (e) => {
+          const items = e.clipboardData && e.clipboardData.items;
+          if (!items) return;
+          const imgFiles = [];
+          for (let i = 0; i < items.length; i++) {
+            if (items[i].type && items[i].type.startsWith('image/')) {
+              const f = items[i].getAsFile();
+              if (f) imgFiles.push(f);
+            }
+          }
+          if (imgFiles.length > 0) {
+            e.preventDefault();
+            captureSurfaceSelection();
+            handleInlineImageFiles(imgFiles);
+          }
+        });
+
+        surfaceEl.addEventListener('drop', (e) => {
+          const files = e.dataTransfer && e.dataTransfer.files;
+          if (files && files.length > 0) {
+            const imgFiles = Array.from(files).filter(f => f.type && f.type.startsWith('image/'));
+            if (imgFiles.length > 0) {
+              e.preventDefault();
+              handleInlineImageFiles(imgFiles);
+            }
+          }
+        });
 
         renderMarkdownIntoSurface(surfaceEl, ta.value);
 
         surfaceEl.addEventListener('input', () => {
           ta.value = serializeSurfaceToMarkdown(surfaceEl);
+          notifyAttachedLists();
         });
 
         ta.addEventListener('input', () => {
           if (ta.style.display !== 'none') {
             renderMarkdownIntoSurface(surfaceEl, ta.value);
           }
+          notifyAttachedLists();
         });
 
         sourceToggleBtn.onclick = (e) => {
@@ -5734,12 +6279,39 @@ ${cleanBody}`;
         colorGroup.appendChild(bgPicker);
         colorGroup.appendChild(bgBtn);
 
+        const imgInsertInput = document.createElement('input');
+        imgInsertInput.type = 'file';
+        imgInsertInput.accept = 'image/*';
+        imgInsertInput.multiple = true;
+        imgInsertInput.style.display = 'none';
+        imgInsertInput.onchange = async (e) => {
+          await handleInlineImageFiles(e.target.files);
+          e.target.value = '';
+        };
+
+        const imgInsertBtn = document.createElement('button');
+        imgInsertBtn.type = 'button';
+        imgInsertBtn.className = 'rich-tool-btn';
+        imgInsertBtn.textContent = 'IMG';
+        imgInsertBtn.title = '커서 위치에 이미지 삽입';
+        imgInsertBtn.onmousedown = (e) => {
+          e.preventDefault();
+          captureSurfaceSelection();
+        };
+        imgInsertBtn.onclick = (e) => {
+          e.stopPropagation();
+          captureSurfaceSelection();
+          imgInsertInput.click();
+        };
+
         bar.appendChild(boldBtn);
         bar.appendChild(italicBtn);
         bar.appendChild(underlineBtn);
         bar.appendChild(fontSel);
         bar.appendChild(sizeSel);
         bar.appendChild(linkBtn);
+        bar.appendChild(imgInsertBtn);
+        bar.appendChild(imgInsertInput);
         bar.appendChild(colorGroup);
       });
 
@@ -5783,36 +6355,7 @@ const cancelInlineCommentBtn = document.getElementById('cancelInlineCommentBtn')
         const nextTitle = (titleInp && titleInp.value.trim()) || currentPost.title;
         const surfEl = document.querySelector('.rich-live-surface[data-for-textarea="inlineCommentTextarea"]');
         if (surfEl && taInp && taInp.style.display === 'none') {
-          let serialized = '';
-          const walk = (node) => {
-            if (node.nodeType === Node.TEXT_NODE) {
-              serialized += node.textContent;
-            } else if (node.nodeType === Node.ELEMENT_NODE) {
-              const t = node.tagName.toLowerCase();
-              if (t === 'br') { serialized += '\n'; return; }
-              const childStart = serialized.length;
-              node.childNodes.forEach(walk);
-              const inner = serialized.slice(childStart);
-              serialized = serialized.slice(0, childStart);
-              if (t === 'b' || t === 'strong') serialized += `**${inner}**`;
-              else if (t === 'i' || t === 'em') serialized += `*${inner}*`;
-              else if (t === 'u') serialized += `<u>${inner}</u>`;
-              else if (t === 'a') {
-                const href = node.getAttribute('href') || '';
-                serialized += href ? `[${inner || href}](${href})` : inner;
-              } else if (t === 'span') {
-                const stAttr = node.getAttribute('style') || '';
-                serialized += stAttr ? `<span style="${stAttr}">${inner}</span>` : inner;
-              } else if (t === 'div' || t === 'p') {
-                const prefix = serialized && !serialized.endsWith('\n') ? '\n' : '';
-                serialized += `${prefix}${inner}\n`;
-              } else {
-                serialized += inner;
-              }
-            }
-          };
-          surfEl.childNodes.forEach(walk);
-          taInp.value = serialized.replace(/\n{3,}/g, '\n\n').trim();
+          taInp.value = serializeRichSurfaceContent(surfEl);
         }
         const nextComment = (taInp && taInp.value.trim()) || '';
 
@@ -5832,17 +6375,10 @@ const cancelInlineCommentBtn = document.getElementById('cancelInlineCommentBtn')
             if (val) metaLines.push(`${k}: ${val}`);
           });
 
-          const cleanHead = headPart
-            .replace(/^cover:\s*.+$/gim, '')
-            .replace(/^vinyl:\s*.+$/gim, '')
-            .replace(/^bgm:\s*.+$/gim, '')
-            .replace(/^yt:\s*.+$/gim, '')
-            .replace(/^order:\s*.+$/gim, '')
-            .trim();
-
-          const mdImgMatch = cleanHead.match(/!\[.*?\]\((.*?)\)/);
           const bodyParts = [...metaLines];
-          if (mdImgMatch) bodyParts.push(mdImgMatch[0]);
+          if (window._inlineTopBannerImg) {
+            bodyParts.push(`bodyimg: ${window._inlineTopBannerImg}`);
+          }
           if (nextComment) bodyParts.push(nextComment);
 
           let finalBody = bodyParts.join('\n\n');

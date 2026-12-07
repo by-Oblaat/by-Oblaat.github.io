@@ -1473,7 +1473,7 @@
     .rich-live-surface {
       width: 100%;
       min-height: 110px;
-      max-height: 240px;
+      max-height: 360px;
       overflow-y: auto;
       border: 1px solid #dcdcdc;
       border-radius: 6px;
@@ -3737,8 +3737,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
         if (dashEditBtn) dashEditBtn.classList.remove('active');
 
         if (textOnlyBody.length > 0) {
-          marked.setOptions({ breaks: true, headerIds: false, mangle: false });
-          commentBody.innerHTML = marked.parse(textOnlyBody);
+          commentBody.innerHTML = renderBodyHtmlSafely(textOnlyBody);
           enforceNewTabLinksAndCleanBg(commentBody);
           appendInlineYouTubeEmbeds(commentBody, textOnlyBody);
         } else {
@@ -3784,7 +3783,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
                 initRichToolbars();
                 const surf = document.querySelector('.rich-live-surface[data-for-textarea="inlineCommentTextarea"]');
                 if (surf && window.marked) {
-                  surf.innerHTML = pureCommentText ? window.marked.parse(pureCommentText) : '';
+                  surf.innerHTML = pureCommentText ? renderBodyHtmlSafely(pureCommentText) : ''; surf.dataset.rawHtmlMode = isStructuredHtmlBlock(pureCommentText) ? '1' : '0'; surf.dataset.dirty = '0';
                 }
                 refreshInlineAttachedImagesUI();
               } else {
@@ -4653,7 +4652,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
                 const editSurf = document.querySelector(`.rich-live-surface[data-for-textarea="${editTextareaId}"]`);
                 if (editSurf) {
                   if (window.marked && typeof window.marked.parse === 'function') {
-                    editSurf.innerHTML = textWithoutImgs ? window.marked.parse(textWithoutImgs) : '';
+                    editSurf.innerHTML = textWithoutImgs ? renderBodyHtmlSafely(textWithoutImgs) : ''; editSurf.dataset.rawHtmlMode = isStructuredHtmlBlock(textWithoutImgs) ? '1' : '0'; editSurf.dataset.dirty = '0';
                   } else {
                     editSurf.textContent = textWithoutImgs;
                   }
@@ -5056,7 +5055,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
         const newBlurReset = document.getElementById('newThreadBlurCheck');
         if (newBlurReset) newBlurReset.checked = false;
         threadInput.value = '';
-      document.querySelectorAll('.rich-live-surface').forEach(s => { if (s.dataset.forTextarea === 'postBodyInput' || s.dataset.forTextarea === 'newThreadInput') { const srcTa = document.getElementById(s.dataset.forTextarea); if (srcTa && window.marked) s.innerHTML = srcTa.value.trim() ? window.marked.parse(srcTa.value.trim()) : ''; } });
+      document.querySelectorAll('.rich-live-surface').forEach(s => { if (s.dataset.forTextarea === 'postBodyInput' || s.dataset.forTextarea === 'newThreadInput') { const srcTa = document.getElementById(s.dataset.forTextarea); if (srcTa && window.marked) s.innerHTML = srcTa.value.trim() ? renderBodyHtmlSafely(srcTa.value.trim()) : ''; s.dataset.rawHtmlMode = isStructuredHtmlBlock(srcTa.value.trim()) ? '1' : '0'; s.dataset.dirty = '0'; } });
         document.getElementById('submitThreadBtn').disabled = false;
         isPlaying = true;
         await fetchPosts({ preservePlayer: true });
@@ -5365,7 +5364,7 @@ ${cleanBody}`;
 
       document.getElementById('postTitleInput').value = post.title;
       document.getElementById('postBodyInput').value = pureText;
-      document.querySelectorAll('.rich-live-surface').forEach(s => { if (s.dataset.forTextarea === 'postBodyInput' || s.dataset.forTextarea === 'newThreadInput') { const srcTa = document.getElementById(s.dataset.forTextarea); if (srcTa && window.marked) s.innerHTML = srcTa.value.trim() ? window.marked.parse(srcTa.value.trim()) : ''; } });
+      document.querySelectorAll('.rich-live-surface').forEach(s => { if (s.dataset.forTextarea === 'postBodyInput' || s.dataset.forTextarea === 'newThreadInput') { const srcTa = document.getElementById(s.dataset.forTextarea); if (srcTa && window.marked) s.innerHTML = srcTa.value.trim() ? renderBodyHtmlSafely(srcTa.value.trim()) : ''; s.dataset.rawHtmlMode = isStructuredHtmlBlock(srcTa.value.trim()) ? '1' : '0'; s.dataset.dirty = '0'; } });
       refreshManagerAttachedImagesUI();
       const cat = post.labels[0] ? post.labels[0].name.trim().toUpperCase() : 'MADE';
       setCategorySelection(cat === 'LOVE' || cat === 'AND' ? 'LOVE' : (cat === 'PLUS' || cat === 'MUSIC' ? 'PLUS' : 'MADE'));
@@ -5381,7 +5380,7 @@ ${cleanBody}`;
       preservedAssets = { cover: "", vinyl: "", bodyImg: "", bgm: "", yt: "", order: "" };
       document.getElementById('postTitleInput').value = '';
       document.getElementById('postBodyInput').value = '';
-      document.querySelectorAll('.rich-live-surface').forEach(s => { if (s.dataset.forTextarea === 'postBodyInput' || s.dataset.forTextarea === 'newThreadInput') { const srcTa = document.getElementById(s.dataset.forTextarea); if (srcTa && window.marked) s.innerHTML = srcTa.value.trim() ? window.marked.parse(srcTa.value.trim()) : ''; } });
+      document.querySelectorAll('.rich-live-surface').forEach(s => { if (s.dataset.forTextarea === 'postBodyInput' || s.dataset.forTextarea === 'newThreadInput') { const srcTa = document.getElementById(s.dataset.forTextarea); if (srcTa && window.marked) s.innerHTML = srcTa.value.trim() ? renderBodyHtmlSafely(srcTa.value.trim()) : ''; s.dataset.rawHtmlMode = isStructuredHtmlBlock(srcTa.value.trim()) ? '1' : '0'; s.dataset.dirty = '0'; } });
       document.getElementById('coverFileInput').value = '';
       document.getElementById('vinylFileInput').value = '';
       document.getElementById('bodyImgFileInput').value = '';
@@ -5536,8 +5535,35 @@ ${cleanBody}`;
       }
     };
 
+    function isStructuredHtmlBlock(rawText) {
+      if (!rawText) return false;
+      return /<(div|details|summary|table|thead|tbody|tr|td|th|section|article|header|footer|ul|ol|li|blockquote|hr|style)\b/i.test(rawText);
+    }
+
+    function renderBodyHtmlSafely(rawText) {
+      const clean = (rawText || '').trim();
+      if (!clean) return '';
+      if (isStructuredHtmlBlock(clean)) {
+        // Strip leading indentation on HTML tag lines so Markdown never treats indented HTML as <pre><code>
+        return clean.replace(/^[ \t]+(?=<)/gm, '');
+      }
+      if (window.marked && typeof window.marked.parse === 'function') {
+        marked.setOptions({ breaks: true, headerIds: false, mangle: false });
+        return window.marked.parse(clean);
+      }
+      return clean;
+    }
+
     function serializeRichSurfaceContent(surfaceEl) {
       if (!surfaceEl) return '';
+      if (surfaceEl.dataset.rawHtmlMode === '1') {
+        const linkedId = surfaceEl.dataset.forTextarea;
+        const linkedTa = linkedId ? document.getElementById(linkedId) : null;
+        if (surfaceEl.dataset.dirty !== '1' && linkedTa && linkedTa.value.trim()) {
+          return linkedTa.value.trim();
+        }
+        return surfaceEl.innerHTML.trim();
+      }
       let out = '';
       surfaceEl.childNodes.forEach((node) => {
         if (node.nodeType === Node.TEXT_NODE) {
@@ -5556,6 +5582,11 @@ ${cleanBody}`;
             }
             return;
           }
+          if (['details', 'summary', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'ul', 'ol', 'li', 'blockquote', 'hr'].includes(tag)) {
+            const prefix = out && !out.endsWith('\n') ? '\n' : '';
+            out += `${prefix}${node.outerHTML}\n`;
+            return;
+          }
           const inner = serializeRichSurfaceContent(node);
           if (tag === 'b' || tag === 'strong') {
             out += `**${inner}**`;
@@ -5570,8 +5601,14 @@ ${cleanBody}`;
             const styleAttr = node.getAttribute('style') || '';
             out += styleAttr ? `<span style="${styleAttr}">${inner}</span>` : inner;
           } else if (tag === 'div' || tag === 'p') {
-            const prefix = out && !out.endsWith('\n') ? '\n' : '';
-            out += `${prefix}${inner}\n`;
+            const styleAttr = node.getAttribute('style') || '';
+            if (styleAttr) {
+              const prefix = out && !out.endsWith('\n') ? '\n' : '';
+              out += `${prefix}<${tag} style="${styleAttr}">${inner}</${tag}>\n`;
+            } else {
+              const prefix = out && !out.endsWith('\n') ? '\n' : '';
+              out += `${prefix}${inner}\n`;
+            }
           } else {
             out += inner;
           }
@@ -5773,7 +5810,7 @@ ${cleanBody}`;
         onRemoveBodyImageAt: (targetUrl, occIdx) => {
           ta.value = removeOneImageOccurrenceFromText(ta.value || '', targetUrl, occIdx);
           if (surf && window.marked) {
-            surf.innerHTML = ta.value.trim() ? window.marked.parse(ta.value.trim()) : '';
+            surf.innerHTML = ta.value.trim() ? renderBodyHtmlSafely(ta.value.trim()) : ''; surf.dataset.rawHtmlMode = isStructuredHtmlBlock(ta.value.trim()) ? '1' : '0'; surf.dataset.dirty = '0';
           }
           refreshManagerAttachedImagesUI();
         },
@@ -5781,7 +5818,7 @@ ${cleanBody}`;
           pickAndUploadReplacementImage((newUrl) => {
             ta.value = replaceOneImageOccurrenceInText(ta.value || '', targetUrl, occIdx, newUrl);
             if (surf && window.marked) {
-              surf.innerHTML = ta.value.trim() ? window.marked.parse(ta.value.trim()) : '';
+              surf.innerHTML = ta.value.trim() ? renderBodyHtmlSafely(ta.value.trim()) : ''; surf.dataset.rawHtmlMode = isStructuredHtmlBlock(ta.value.trim()) ? '1' : '0'; surf.dataset.dirty = '0';
             }
             refreshManagerAttachedImagesUI();
           }, repBtn, delBtn, statusTargetEl);
@@ -5820,7 +5857,7 @@ ${cleanBody}`;
         onRemoveBodyImageAt: (targetUrl, occIdx) => {
           ta.value = removeOneImageOccurrenceFromText(ta.value || '', targetUrl, occIdx);
           if (surf && window.marked) {
-            surf.innerHTML = ta.value.trim() ? window.marked.parse(ta.value.trim()) : '';
+            surf.innerHTML = ta.value.trim() ? renderBodyHtmlSafely(ta.value.trim()) : ''; surf.dataset.rawHtmlMode = isStructuredHtmlBlock(ta.value.trim()) ? '1' : '0'; surf.dataset.dirty = '0';
           }
           refreshInlineAttachedImagesUI();
         },
@@ -5828,7 +5865,7 @@ ${cleanBody}`;
           pickAndUploadReplacementImage((newUrl) => {
             ta.value = replaceOneImageOccurrenceInText(ta.value || '', targetUrl, occIdx, newUrl);
             if (surf && window.marked) {
-              surf.innerHTML = ta.value.trim() ? window.marked.parse(ta.value.trim()) : '';
+              surf.innerHTML = ta.value.trim() ? renderBodyHtmlSafely(ta.value.trim()) : ''; surf.dataset.rawHtmlMode = isStructuredHtmlBlock(ta.value.trim()) ? '1' : '0'; surf.dataset.dirty = '0';
             }
             refreshInlineAttachedImagesUI();
           }, repBtn, delBtn, statusTargetEl);
@@ -5870,12 +5907,18 @@ ${cleanBody}`;
         const clean = (rawVal || '').trim();
         if (!clean) {
           surfaceEl.innerHTML = '';
+          surfaceEl.dataset.rawHtmlMode = '0';
+          surfaceEl.dataset.dirty = '0';
           return;
         }
-        if (window.marked && typeof window.marked.parse === 'function') {
-          surfaceEl.innerHTML = window.marked.parse(clean);
+        if (isStructuredHtmlBlock(clean)) {
+          surfaceEl.dataset.rawHtmlMode = '1';
+          surfaceEl.dataset.dirty = '0';
+          surfaceEl.innerHTML = renderBodyHtmlSafely(clean);
         } else {
-          surfaceEl.textContent = clean;
+          surfaceEl.dataset.rawHtmlMode = '0';
+          surfaceEl.dataset.dirty = '0';
+          surfaceEl.innerHTML = renderBodyHtmlSafely(clean);
         }
       }
 
@@ -5918,6 +5961,7 @@ ${cleanBody}`;
             sel.addRange(nextRange);
           }
         }
+        surfaceEl.dataset.dirty = '1';
         ta.value = serializeSurfaceToMarkdown(surfaceEl);
       }
 
@@ -5937,6 +5981,7 @@ ${cleanBody}`;
         } else {
           document.execCommand(cmdName, false, null);
         }
+        surfaceEl.dataset.dirty = '1';
         ta.value = serializeSurfaceToMarkdown(surfaceEl);
       }
 
@@ -6035,6 +6080,7 @@ ${cleanBody}`;
             sel.addRange(nextRange);
           }
           savedRange = nextRange.cloneRange();
+          surfaceEl.dataset.dirty = '1';
           ta.value = serializeSurfaceToMarkdown(surfaceEl);
           notifyAttachedLists();
         };
@@ -6093,6 +6139,7 @@ ${cleanBody}`;
         renderMarkdownIntoSurface(surfaceEl, ta.value);
 
         surfaceEl.addEventListener('input', () => {
+          surfaceEl.dataset.dirty = '1';
           ta.value = serializeSurfaceToMarkdown(surfaceEl);
           notifyAttachedLists();
         });
@@ -6114,11 +6161,12 @@ ${cleanBody}`;
             sourceToggleBtn.textContent = '서식 화면으로 보기';
             ta.focus();
           } else {
-            renderMarkdownIntoSurface(surfaceEl, ta.value);
+            const rawSourceSnapshot = ta.value;
+            renderMarkdownIntoSurface(surfaceEl, rawSourceSnapshot);
+            ta.value = rawSourceSnapshot;
             ta.style.display = 'none';
             surfaceEl.style.display = 'block';
             sourceToggleBtn.textContent = '태그/코드 직접 보기';
-            surfaceEl.focus();
           }
         };
 

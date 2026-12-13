@@ -1191,21 +1191,37 @@
 
 
 
-/* 본문, 스레드 및 에디터 하이퍼링크 색상 (#C6D5FF 볼륨 바 통일) */
+/* 본문, 스레드 및 에디터 하이퍼링크 스타일 (밑줄 제거 + 천천히 점멸하듯 반짝임) */
+    @keyframes hyperlinkSlowTwinkle {
+      0%, 100% {
+        opacity: 1;
+        text-shadow: 0 0 6px rgba(198, 213, 255, 0.55);
+      }
+      50% {
+        opacity: 0.32;
+        text-shadow: 0 0 0px rgba(198, 213, 255, 0);
+      }
+    }
+    #commentBody a,
+    .thread-body a,
+    .rich-live-surface a,
+    a {
+      text-decoration: none !important;
+    }
     #commentBody a,
     .thread-body a,
     .rich-live-surface a {
       color: #C6D5FF;
-      text-decoration: underline;
-      text-decoration-color: #C6D5FF;
-      text-underline-offset: 3px;
-      transition: color 0.18s ease, text-decoration-color 0.18s ease;
+      animation: hyperlinkSlowTwinkle 3.2s ease-in-out infinite;
+      transition: color 0.2s ease;
     }
     #commentBody a:hover,
     .thread-body a:hover,
     .rich-live-surface a:hover {
       color: #9cb5ff;
-      text-decoration-color: #9cb5ff;
+      animation-play-state: paused;
+      opacity: 1;
+      text-shadow: 0 0 8px rgba(156, 181, 255, 0.7);
     }
 
     /* 본문 및 스레드 내 유튜브 링크 자동 임베드 재생 화면 */
@@ -6821,6 +6837,7 @@ function enforceNewTabLinksAndCleanBg(containerEl) {
           aEl.setAttribute('target', '_blank');
           aEl.setAttribute('rel', 'noopener noreferrer');
         }
+        aEl.style.textDecoration = 'none';
       });
       containerEl.querySelectorAll('span[style]').forEach((sp) => {
         if (sp.style.borderRadius) {

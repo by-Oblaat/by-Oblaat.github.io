@@ -1224,6 +1224,32 @@
       opacity: 1;
       text-shadow: 0 0 8px rgba(156, 181, 255, 0.7);
     }
+    #commentBody a:has(img),
+    .thread-body a:has(img),
+    .rich-live-surface a:has(img) {
+      animation: none;
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      line-height: 0;
+      background: transparent !important;
+      padding: 0 !important;
+      margin: 0;
+    }
+    #commentBody a img,
+    .thread-body a img,
+    .rich-live-surface a img {
+      cursor: pointer !important;
+      pointer-events: auto;
+      display: block;
+      margin: 0 !important;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    #commentBody a:hover img,
+    .thread-body a:hover img,
+    .rich-live-surface a:hover img {
+      opacity: 0.9;
+    }
 
     /* 본문 및 스레드 내 유튜브 링크 자동 임베드 재생 화면 */
     .inline-yt-embed-wrap {
@@ -4712,9 +4738,17 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
                     if (t === 'b' || t === 'strong') serialized += `**${inner}**`;
                     else if (t === 'i' || t === 'em') serialized += `*${inner}*`;
                     else if (t === 'u') serialized += `<u>${inner}</u>`;
-                    else if (t === 'a') {
+                    else if (t === 'img') {
+                      const srcAttr = node.getAttribute('src') || '';
+                      if (srcAttr) serialized += `![image](${srcAttr})`;
+                    } else if (t === 'a') {
                       const href = node.getAttribute('href') || '';
-                      serialized += href ? `[${inner || href}](${href})` : inner;
+                      const trimmedInner = inner.trim();
+                      if (href && /^!\[[^\]]*\]\([^)]+\)$/.test(trimmedInner)) {
+                        serialized += `[${trimmedInner}](${href})`;
+                      } else {
+                        serialized += href ? `[${inner || href}](${href})` : inner;
+                      }
                     } else if (t === 'span') {
                       const stAttr = node.getAttribute('style') || '';
                       serialized += stAttr ? `<span style="${stAttr}">${inner}</span>` : inner;
@@ -5629,7 +5663,13 @@ ${cleanBody}`;
             out += `<u>${inner}</u>`;
           } else if (tag === 'a') {
             const href = node.getAttribute('href') || '';
-            out += href ? `[${inner || href}](${href})` : inner;
+            const trimmedInner = inner.trim();
+            if (href && /^!\[[^\]]*\]\([^)]+\)$/.test(trimmedInner)) {
+              const prefix = out && !out.endsWith('\n') ? '\n\n' : '';
+              out += `${prefix}[${trimmedInner}](${href})\n\n`;
+            } else {
+              out += href ? `[${inner || href}](${href})` : inner;
+            }
           } else if (tag === 'span') {
             const styleAttr = node.getAttribute('style') || '';
             out += styleAttr ? `<span style="${styleAttr}">${inner}</span>` : inner;
@@ -5653,24 +5693,22 @@ ${cleanBody}`;
     function extractAllImageUrlsFromText(rawText) {
       if (!rawText) return [];
       const urls = [];
-      const mdRe = /!\[[^\]]*\]\(([^)]+)\)/g;
+      const tokenRe = /(\[!\[[^\]]*\]\(([^)]+)\)\]\(([^)]+)\)|<a\b[^>]*href=["']([^"']+)["'][^>]*>\s*<img[^>]+src=["']([^"']+)["'][^>]*>\s*<\/a>|!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["'][^>]*>)/gi;
       let m;
-      while ((m = mdRe.exec(rawText)) !== null) {
-        if (m[1]) urls.push({ type: 'md', raw: m[0], url: m[1].trim() });
-      }
-      const htmlRe = /<img[^>]+src=["']([^"']+)["'][^>]*>/gi;
-      let hm;
-      while ((hm = htmlRe.exec(rawText)) !== null) {
-        if (hm[1]) urls.push({ type: 'html', raw: hm[0], url: hm[1].trim() });
+      while ((m = tokenRe.exec(rawText)) !== null) {
+        if (m[2]) urls.push({ type: 'md', raw: m[0], url: m[2].trim(), linkUrl: (m[3] || '').trim() });
+        else if (m[5]) urls.push({ type: 'html', raw: m[0], url: m[5].trim(), linkUrl: (m[4] || '').trim() });
+        else if (m[6]) urls.push({ type: 'md', raw: m[0], url: m[6].trim(), linkUrl: '' });
+        else if (m[7]) urls.push({ type: 'html', raw: m[0], url: m[7].trim(), linkUrl: '' });
       }
       return urls;
     }
 
     function removeOneImageOccurrenceFromText(rawText, targetUrl, occurrenceIndex) {
       let currentOcc = 0;
-      const combinedRe = /(!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["'][^>]*>)/gi;
-      return rawText.replace(combinedRe, (fullMatch, _g1, mdUrl, htmlUrl) => {
-        const u = (mdUrl || htmlUrl || '').trim();
+      const combinedRe = /(\[!\[[^\]]*\]\(([^)]+)\)\]\([^)]+\)|<a\b[^>]*>\s*<img[^>]+src=["']([^"']+)["'][^>]*>\s*<\/a>|!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["'][^>]*>)/gi;
+      return rawText.replace(combinedRe, (fullMatch, _g1, lmdUrl, haUrl, mdUrl, htmlUrl) => {
+        const u = (lmdUrl || haUrl || mdUrl || htmlUrl || '').trim();
         if (u === targetUrl) {
           if (currentOcc === occurrenceIndex) {
             currentOcc++;
@@ -5698,6 +5736,28 @@ ${cleanBody}`;
           }
         }
         return fullMatch;
+      });
+    }
+
+    function setLinkOnImageOccurrenceInText(rawText, targetUrl, occurrenceIndex, linkUrl) {
+      let currentOcc = 0;
+      const tokenRe = /(\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)|<a\b[^>]*href=["']([^"']+)["'][^>]*>\s*<img([^>]+)src=["']([^"']+)["']([^>]*)>\s*<\/a>|!\[([^\]]*)\]\(([^)]+)\)|<img([^>]+)src=["']([^"']+)["']([^>]*)>)/gi;
+      return rawText.replace(tokenRe, (full, _all, lmdAlt, lmdImgUrl, _lmdHref, _haHref, haPre, haImgUrl, haPost, mdAlt, mdImgUrl, hPre, hImgUrl, hPost) => {
+        const u = (lmdImgUrl || haImgUrl || mdImgUrl || hImgUrl || '').trim();
+        if (u !== targetUrl) return full;
+        const matched = currentOcc === occurrenceIndex;
+        currentOcc++;
+        if (!matched) return full;
+        const cleanHref = (linkUrl || '').trim();
+        if (lmdImgUrl !== undefined || mdImgUrl !== undefined) {
+          const alt = lmdAlt !== undefined ? lmdAlt : (mdAlt || 'image');
+          return cleanHref ? `[![${alt}](${u})](${cleanHref})` : `![${alt}](${u})`;
+        } else {
+          const pre = haPre !== undefined ? haPre : (hPre || ' ');
+          const post = haPost !== undefined ? haPost : (hPost || '');
+          const imgTag = `<img${pre}src="${u}"${post}>`;
+          return cleanHref ? `<a href="${cleanHref}" target="_blank" rel="noopener noreferrer">${imgTag}</a>` : imgTag;
+        }
       });
     }
 
@@ -5733,7 +5793,7 @@ ${cleanBody}`;
       picker.click();
     }
 
-    function renderAttachedImageManager({ panelEl, listEl, topBannerUrl, onRemoveTopBanner, onReplaceTopBanner, getBodyText, onRemoveBodyImageAt, onReplaceBodyImageAt, statusTargetEl }) {
+    function renderAttachedImageManager({ panelEl, listEl, topBannerUrl, onRemoveTopBanner, onReplaceTopBanner, getBodyText, onRemoveBodyImageAt, onReplaceBodyImageAt, onLinkBodyImageAt, statusTargetEl }) {
       if (!panelEl || !listEl) return;
       const inlineImgs = extractAllImageUrlsFromText(getBodyText());
       const hasAny = Boolean(topBannerUrl) || inlineImgs.length > 0;
@@ -5781,21 +5841,30 @@ ${cleanBody}`;
 
         const row = document.createElement('div');
         row.className = 'comment-attached-img-row';
+        const linkBadge = item.linkUrl ? ` · 🔗 ${item.linkUrl}` : '';
         row.innerHTML = `
           <div class="comment-attached-img-info">
             <img class="comment-attached-img-thumb" src="${item.url}" alt="본문 이미지 ${idx + 1}" />
             <div class="comment-attached-img-meta">
-              <span class="comment-attached-img-tag">본문 삽입 이미지 #${idx + 1}</span>
+              <span class="comment-attached-img-tag">본문 삽입 이미지 #${idx + 1}${linkBadge}</span>
               <span class="comment-attached-img-url">${item.url}</span>
             </div>
           </div>
           <div class="comment-attached-img-actions">
+            <button type="button" class="comment-attached-img-replace comment-attached-img-link">${item.linkUrl ? '링크수정' : '링크'}</button>
             <button type="button" class="comment-attached-img-replace">교체</button>
             <button type="button" class="comment-attached-img-del">삭제</button>
           </div>
         `;
-        const repBtn = row.querySelector('.comment-attached-img-replace');
+        const linkBtnRow = row.querySelector('.comment-attached-img-link');
+        const repBtn = row.querySelectorAll('.comment-attached-img-replace')[1];
         const delBtn = row.querySelector('.comment-attached-img-del');
+        linkBtnRow.onclick = (e) => {
+          e.stopPropagation();
+          const inputUrl = prompt('이미지에 연결할 URL을 입력하세요 (비우고 확인 시 링크 해제)', item.linkUrl || '');
+          if (inputUrl === null) return;
+          if (onLinkBodyImageAt) onLinkBodyImageAt(item.url, occIdx, inputUrl.trim());
+        };
         repBtn.onclick = (e) => {
           e.stopPropagation();
           if (onReplaceBodyImageAt) onReplaceBodyImageAt(item.url, occIdx, repBtn, delBtn);
@@ -5847,6 +5916,13 @@ ${cleanBody}`;
           }
           refreshManagerAttachedImagesUI();
         },
+        onLinkBodyImageAt: (targetUrl, occIdx, newLinkUrl) => {
+          ta.value = setLinkOnImageOccurrenceInText(ta.value || '', targetUrl, occIdx, newLinkUrl);
+          if (surf && window.marked) {
+            surf.innerHTML = ta.value.trim() ? renderBodyHtmlSafely(ta.value.trim()) : ''; surf.dataset.rawHtmlMode = isStructuredHtmlBlock(ta.value.trim()) ? '1' : '0'; surf.dataset.dirty = '0';
+          }
+          refreshManagerAttachedImagesUI();
+        },
         onReplaceBodyImageAt: (targetUrl, occIdx, repBtn, delBtn) => {
           pickAndUploadReplacementImage((newUrl) => {
             ta.value = replaceOneImageOccurrenceInText(ta.value || '', targetUrl, occIdx, newUrl);
@@ -5889,6 +5965,13 @@ ${cleanBody}`;
         getBodyText: () => ta.value || '',
         onRemoveBodyImageAt: (targetUrl, occIdx) => {
           ta.value = removeOneImageOccurrenceFromText(ta.value || '', targetUrl, occIdx);
+          if (surf && window.marked) {
+            surf.innerHTML = ta.value.trim() ? renderBodyHtmlSafely(ta.value.trim()) : ''; surf.dataset.rawHtmlMode = isStructuredHtmlBlock(ta.value.trim()) ? '1' : '0'; surf.dataset.dirty = '0';
+          }
+          refreshInlineAttachedImagesUI();
+        },
+        onLinkBodyImageAt: (targetUrl, occIdx, newLinkUrl) => {
+          ta.value = setLinkOnImageOccurrenceInText(ta.value || '', targetUrl, occIdx, newLinkUrl);
           if (surf && window.marked) {
             surf.innerHTML = ta.value.trim() ? renderBodyHtmlSafely(ta.value.trim()) : ''; surf.dataset.rawHtmlMode = isStructuredHtmlBlock(ta.value.trim()) ? '1' : '0'; surf.dataset.dirty = '0';
           }
@@ -6285,36 +6368,117 @@ ${cleanBody}`;
           sizeSel.value = '';
         };
 
-        // 5. 하이퍼링크
+        // Clicking an image inside the editor selects it so `LINK` can immediately attach a hyperlink to it
+        let selectedEditorImg = null;
+        surfaceEl.addEventListener('click', (e) => {
+          const clickedImg = e.target && e.target.tagName === 'IMG' ? e.target : null;
+          surfaceEl.querySelectorAll('img').forEach(im => { im.style.outline = ''; });
+          if (clickedImg) {
+            selectedEditorImg = clickedImg;
+            clickedImg.style.outline = '2px solid var(--line-blue)';
+            const imgRange = document.createRange();
+            imgRange.selectNode(clickedImg);
+            const sel = window.getSelection();
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(imgRange);
+            }
+            savedRange = imgRange.cloneRange();
+          } else {
+            selectedEditorImg = null;
+          }
+        });
+
+        // 5. 하이퍼링크 (텍스트 및 이미지 모두 지원)
         const linkBtn = document.createElement('button');
         linkBtn.type = 'button';
         linkBtn.className = 'rich-tool-btn';
         linkBtn.textContent = 'LINK';
-        linkBtn.title = '하이퍼링크 삽입';
+        linkBtn.title = '선택한 텍스트 또는 이미지에 하이퍼링크 삽입';
+        linkBtn.onmousedown = (e) => {
+          e.preventDefault();
+          captureSurfaceSelection();
+        };
         linkBtn.onclick = (e) => {
           e.stopPropagation();
-          const url = prompt('연결할 URL을 입력하세요 (https://...)');
+          const existingAnchor = selectedEditorImg ? selectedEditorImg.closest('a') : null;
+          const defaultPromptVal = existingAnchor ? (existingAnchor.getAttribute('href') || '') : '';
+          const url = prompt('연결할 URL을 입력하세요 (https://...)', defaultPromptVal);
           if (!url || !url.trim()) return;
           const cleanUrl = url.trim();
           surfaceEl.focus();
-          const sel = window.getSelection();
-          let labelText = '링크 텍스트';
-          let range = null;
-          if (sel && sel.rangeCount > 0 && surfaceEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
-            range = sel.getRangeAt(0);
-            if (!range.collapsed) labelText = range.toString();
-          } else {
-            range = document.createRange();
-            range.selectNodeContents(surfaceEl);
-            range.collapse(false);
+
+          // Case A: An image was clicked/selected in the editor
+          if (selectedEditorImg && surfaceEl.contains(selectedEditorImg)) {
+            selectedEditorImg.style.outline = '';
+            const parentAnchor = selectedEditorImg.closest('a');
+            if (parentAnchor && surfaceEl.contains(parentAnchor)) {
+              parentAnchor.href = cleanUrl;
+              parentAnchor.target = '_blank';
+              parentAnchor.rel = 'noopener noreferrer';
+            } else {
+              const aEl = document.createElement('a');
+              aEl.href = cleanUrl;
+              aEl.target = '_blank';
+              aEl.rel = 'noopener noreferrer';
+              selectedEditorImg.parentNode.insertBefore(aEl, selectedEditorImg);
+              aEl.appendChild(selectedEditorImg);
+            }
+            selectedEditorImg = null;
+            surfaceEl.dataset.dirty = '1';
+            ta.value = serializeSurfaceToMarkdown(surfaceEl);
+            notifyAttachedLists();
+            return;
           }
+
+          const sel = window.getSelection();
+          let range = savedRange;
+          if (!range || !surfaceEl.contains(range.commonAncestorContainer)) {
+            if (sel && sel.rangeCount > 0 && surfaceEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+              range = sel.getRangeAt(0);
+            } else {
+              range = document.createRange();
+              range.selectNodeContents(surfaceEl);
+              range.collapse(false);
+            }
+          }
+
+          // Case B: Selection range contains an <img> element
+          if (!range.collapsed) {
+            const frag = range.extractContents();
+            const imgInside = frag.querySelector('img');
+            if (imgInside) {
+              imgInside.style.outline = '';
+              const aEl = document.createElement('a');
+              aEl.href = cleanUrl;
+              aEl.target = '_blank';
+              aEl.rel = 'noopener noreferrer';
+              aEl.appendChild(frag);
+              range.insertNode(aEl);
+              surfaceEl.dataset.dirty = '1';
+              ta.value = serializeSurfaceToMarkdown(surfaceEl);
+              notifyAttachedLists();
+              return;
+            }
+            const labelText = frag.textContent || '링크 텍스트';
+            const aEl = document.createElement('a');
+            aEl.href = cleanUrl;
+            aEl.target = '_blank';
+            aEl.rel = 'noopener noreferrer';
+            aEl.textContent = labelText;
+            range.insertNode(aEl);
+            surfaceEl.dataset.dirty = '1';
+            ta.value = serializeSurfaceToMarkdown(surfaceEl);
+            return;
+          }
+
           const aEl = document.createElement('a');
           aEl.href = cleanUrl;
           aEl.target = '_blank';
           aEl.rel = 'noopener noreferrer';
-          aEl.textContent = labelText;
-          if (!range.collapsed) range.deleteContents();
+          aEl.textContent = '링크 텍스트';
           range.insertNode(aEl);
+          surfaceEl.dataset.dirty = '1';
           ta.value = serializeSurfaceToMarkdown(surfaceEl);
         };
 
@@ -6830,6 +6994,10 @@ const plusAudioInput = document.getElementById('plusTrackAudioInput');
     document.addEventListener('click', (e) => {
       const targetImg = e.target && e.target.closest ? e.target.closest('#imageFrame img, #commentBody img, .thread-body img') : null;
       if (!targetImg) return;
+      const linkParent = targetImg.closest('a[href]');
+      if (linkParent && (linkParent.getAttribute('href') || '').trim()) {
+        return;
+      }
       const srcUrl = targetImg.getAttribute('src') || targetImg.src;
       if (!srcUrl) return;
       const blurParent = targetImg.closest('.thread-blur-wrap');
@@ -6856,6 +7024,21 @@ function enforceNewTabLinksAndCleanBg(containerEl) {
         }
         if (sp.style.backgroundColor && sp.style.padding) {
           sp.style.padding = '0';
+        }
+      });
+      // Clean pale `#eef1f6` strip / bottom gap beneath banner images inside custom HTML blocks
+      containerEl.querySelectorAll('div[style]').forEach((divEl) => {
+        const bg = (divEl.style.backgroundColor || divEl.style.background || '').toLowerCase();
+        const hasImg = Boolean(divEl.querySelector('img'));
+        if (hasImg && (bg.includes('238, 241, 246') || bg.includes('#eef1f6'))) {
+          divEl.style.background = 'transparent';
+          divEl.style.backgroundColor = 'transparent';
+          divEl.style.padding = '0';
+          divEl.style.borderBottom = 'none';
+          divEl.querySelectorAll('img').forEach((im) => {
+            im.style.margin = '0';
+            im.style.display = 'block';
+          });
         }
       });
     }

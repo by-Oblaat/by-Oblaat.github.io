@@ -74,24 +74,25 @@
     }
     .filter-bar {
       display: flex;
-      gap: 10px;
+      gap: 24px;
       justify-content: center;
+      align-items: center;
     }
     .filter-btn {
-      background: #fff;
-      border: 1px solid #dcdcdc;
-      padding: 4px 16px;
-      border-radius: 99px;
-      font-size: 0.85rem;
-      color: var(--text-sub);
+      background: transparent;
+      border: none;
+      padding: 4px 6px;
+      border-radius: 0;
+      font-size: 0.88rem;
+      color: #888888;
       cursor: pointer;
-      transition: 0.2s;
-      letter-spacing: 0.06em;
+      transition: color 0.2s ease, opacity 0.2s ease;
+      letter-spacing: 0.12em;
       font-family: 'Gowun Batang', serif;
     }
     .filter-btn.active, .filter-btn:hover {
-      border-color: var(--text-main);
       color: var(--text-main);
+      font-weight: 600;
     }
 
     /* =========================================
@@ -2300,12 +2301,13 @@
 
   <div class="page-shell">
     <header class="global-header">
-      <h1 id="secretTrigger" title="더블클릭 또는 #write 접속 시 관리창">Love the Loveless</h1>
+      <h1 id="secretTrigger" title="클릭 시 페이지 새로고침">Love the Loveless</h1>
       <div class="filter-bar" id="filterBar">
-        <button class="filter-btn active" data-label="ALL">ALL</button>
-        <button class="filter-btn" data-label="MADE">MADE</button>
-        <button class="filter-btn" data-label="LOVE">LOVE</button>
-        <button class="filter-btn" data-label="PLUS" title="음악 전용 트랙 리스트">✧</button>
+        <button type="button" class="filter-btn" id="openAdminStarBtn" data-action="admin" title="트랙 관리 및 GitHub 토큰 설정">✧</button>
+        <button type="button" class="filter-btn active" data-label="ALL">ALL</button>
+        <button type="button" class="filter-btn" data-label="MADE">MADE</button>
+        <button type="button" class="filter-btn" data-label="LOVE">LOVE</button>
+        <button type="button" class="filter-btn" data-label="PLUS" title="음악 전용 트랙 리스트">✧</button>
       </div>
     </header>
 
@@ -3269,9 +3271,9 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
     }
 
     function bindFilterButtons() {
-      document.querySelectorAll('.filter-btn').forEach(btn => {
+      document.querySelectorAll('.filter-btn[data-label]').forEach(btn => {
         btn.onclick = () => {
-          document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.filter-btn[data-label]').forEach(b => b.classList.remove('active'));
           btn.classList.add('active');
           const label = btn.dataset.label.trim().toUpperCase();
           currentIndex = 0;
@@ -5237,10 +5239,19 @@ function syncOwnerAccessState() {
     window.addEventListener('hashchange', () => { if (window.location.hash === '#write') openWriterModal(); });
 
     const secretTrigger = document.getElementById('secretTrigger');
-    secretTrigger.ondblclick = openWriterModal;
-    let pressTimer = null;
-    secretTrigger.addEventListener('touchstart', () => { pressTimer = setTimeout(openWriterModal, 1200); }, { passive: true });
-    secretTrigger.addEventListener('touchend', () => clearTimeout(pressTimer));
+    if (secretTrigger) {
+      secretTrigger.onclick = (e) => {
+        e.preventDefault();
+        window.location.href = window.location.pathname + window.location.search;
+      };
+    }
+    const openAdminStarBtn = document.getElementById('openAdminStarBtn');
+    if (openAdminStarBtn) {
+      openAdminStarBtn.onclick = (e) => {
+        e.stopPropagation();
+        openWriterModal();
+      };
+    }
 
     document.getElementById('closeWriter').onclick = closeWriterModal;
 

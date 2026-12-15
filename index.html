@@ -1224,17 +1224,27 @@
       opacity: 1;
       text-shadow: 0 0 8px rgba(156, 181, 255, 0.7);
     }
+    /* 이미지 기본값: 무조건 가운데 정렬 */
+    #commentBody img,
+    .thread-body img,
+    .rich-live-surface img {
+      display: block;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
     #commentBody a:has(img),
     .thread-body a:has(img),
     .rich-live-surface a:has(img) {
       animation: none;
       display: block;
-      width: 100%;
+      width: fit-content;
       max-width: 100%;
       line-height: 0;
       background: transparent !important;
       padding: 0 !important;
-      margin: 0;
+      margin-left: auto !important;
+      margin-right: auto !important;
+      vertical-align: top;
     }
     #commentBody a img,
     .thread-body a img,
@@ -1242,8 +1252,46 @@
       cursor: pointer !important;
       pointer-events: auto;
       display: block;
-      margin: 0 !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
       transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    /* 명시적으로 왼쪽/오른쪽 정렬이 지정된 경우만 해당 방향으로 이동 */
+    #commentBody [style*="text-align: right"] img,
+    #commentBody [style*="text-align:right"] img,
+    .thread-body [style*="text-align: right"] img,
+    .thread-body [style*="text-align:right"] img,
+    .rich-live-surface [style*="text-align: right"] img,
+    .rich-live-surface [style*="text-align:right"] img {
+      margin-left: auto !important;
+      margin-right: 0 !important;
+    }
+    #commentBody [style*="text-align: right"] a:has(img),
+    #commentBody [style*="text-align:right"] a:has(img),
+    .thread-body [style*="text-align: right"] a:has(img),
+    .thread-body [style*="text-align:right"] a:has(img),
+    .rich-live-surface [style*="text-align: right"] a:has(img),
+    .rich-live-surface [style*="text-align:right"] a:has(img) {
+      margin-left: auto !important;
+      margin-right: 0 !important;
+    }
+    #commentBody [style*="text-align: left"] img,
+    #commentBody [style*="text-align:left"] img,
+    .thread-body [style*="text-align: left"] img,
+    .thread-body [style*="text-align:left"] img,
+    .rich-live-surface [style*="text-align: left"] img,
+    .rich-live-surface [style*="text-align:left"] img {
+      margin-left: 0 !important;
+      margin-right: auto !important;
+    }
+    #commentBody [style*="text-align: left"] a:has(img),
+    #commentBody [style*="text-align:left"] a:has(img),
+    .thread-body [style*="text-align: left"] a:has(img),
+    .thread-body [style*="text-align:left"] a:has(img),
+    .rich-live-surface [style*="text-align: left"] a:has(img),
+    .rich-live-surface [style*="text-align:left"] a:has(img) {
+      margin-left: 0 !important;
+      margin-right: auto !important;
     }
     #commentBody a:hover img,
     .thread-body a:hover img,
@@ -2331,8 +2379,8 @@
       <div class="filter-bar" id="filterBar">
         <button type="button" class="filter-btn" id="openAdminStarBtn" data-action="admin" title="트랙 관리 및 GitHub 토큰 설정">✧</button>
         <button type="button" class="filter-btn active" data-label="ALL">ALL</button>
-        <button type="button" class="filter-btn" data-label="MADE">MADE</button>
         <button type="button" class="filter-btn" data-label="LOVE">LOVE</button>
+        <button type="button" class="filter-btn" data-label="MADE">MADE</button>
         <button type="button" class="filter-btn" data-label="PLUS" title="음악 전용 트랙 리스트">✧</button>
       </div>
     </header>
@@ -4753,8 +4801,13 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
                       const stAttr = node.getAttribute('style') || '';
                       serialized += stAttr ? `<span style="${stAttr}">${inner}</span>` : inner;
                     } else if (t === 'div' || t === 'p') {
+                      const stAttr = node.getAttribute('style') || '';
                       const prefix = serialized && !serialized.endsWith('\n') ? '\n' : '';
-                      serialized += `${prefix}${inner}\n`;
+                      if (stAttr) {
+                        serialized += `${prefix}<${t} style="${stAttr}">${inner}</${t}>\n`;
+                      } else {
+                        serialized += `${prefix}${inner}\n`;
+                      }
                     } else {
                       serialized += inner;
                     }
@@ -4848,7 +4901,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
             bodyEl.className = 'thread-body';
 
             if (textWithoutImgs) {
-              bodyEl.innerHTML = marked.parse(textWithoutImgs);
+              bodyEl.innerHTML = renderBodyHtmlSafely(textWithoutImgs);
               enforceNewTabLinksAndCleanBg(bodyEl);
               appendInlineYouTubeEmbeds(bodyEl, textWithoutImgs);
             }
@@ -5607,12 +5660,30 @@ ${cleanBody}`;
       return /<(div|details|summary|table|thead|tbody|tr|td|th|section|article|header|footer|ul|ol|li|blockquote|hr|style)\b/i.test(rawText);
     }
 
+    function normalizeLinkedImagesInMarkdown(rawText) {
+      if (!rawText) return '';
+      // Convert **[![alt](img)](href)**, *[![alt](img)](href)*, or [![alt](img)](href) into clean clickable <a><img></a> HTML
+      return rawText.replace(
+        /(?:\*{1,2}|_{1,2})?\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)(?:\*{1,2}|_{1,2})?/g,
+        (_m, altText, imgSrc, linkHref) => {
+          const safeAlt = (altText || 'image').replace(/"/g, '&quot;');
+          const safeImg = (imgSrc || '').trim();
+          const safeHref = (linkHref || '').trim();
+          return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer"><img src="${safeImg}" alt="${safeAlt}" style="max-width:100%;display:block;margin:8px 0;"></a>`;
+        }
+      );
+    }
+
     function renderBodyHtmlSafely(rawText) {
-      const clean = (rawText || '').trim();
+      const clean = normalizeLinkedImagesInMarkdown((rawText || '').trim());
       if (!clean) return '';
       if (isStructuredHtmlBlock(clean)) {
-        // Strip leading indentation on HTML tag lines so Markdown never treats indented HTML as <pre><code>
-        return clean.replace(/^[ \t]+(?=<)/gm, '');
+        // Also convert any standalone Markdown images ![alt](url) inside structured HTML blocks (e.g. aligned divs)
+        const withImgs = clean.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_m, altText, imgSrc) => {
+          const safeAlt = (altText || 'image').replace(/"/g, '&quot;');
+          return `<img src="${(imgSrc || '').trim()}" alt="${safeAlt}" style="max-width:100%;display:block;margin:8px 0;">`;
+        });
+        return withImgs.replace(/^[ \t]+(?=<)/gm, '');
       }
       if (window.marked && typeof window.marked.parse === 'function') {
         marked.setOptions({ breaks: true, headerIds: false, mangle: false });
@@ -5655,10 +5726,12 @@ ${cleanBody}`;
             return;
           }
           const inner = serializeRichSurfaceContent(node);
+          const trimmedInnerForFormat = inner.trim();
+          const isOnlyImageToken = /^\[?!\[[^\]]*\]\([^)]+\)(?:\]\([^)]+\))?$/.test(trimmedInnerForFormat);
           if (tag === 'b' || tag === 'strong') {
-            out += `**${inner}**`;
+            out += isOnlyImageToken ? inner : `**${inner}**`;
           } else if (tag === 'i' || tag === 'em') {
-            out += `*${inner}*`;
+            out += isOnlyImageToken ? inner : `*${inner}*`;
           } else if (tag === 'u') {
             out += `<u>${inner}</u>`;
           } else if (tag === 'a') {
@@ -5693,7 +5766,7 @@ ${cleanBody}`;
     function extractAllImageUrlsFromText(rawText) {
       if (!rawText) return [];
       const urls = [];
-      const tokenRe = /(\[!\[[^\]]*\]\(([^)]+)\)\]\(([^)]+)\)|<a\b[^>]*href=["']([^"']+)["'][^>]*>\s*<img[^>]+src=["']([^"']+)["'][^>]*>\s*<\/a>|!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["'][^>]*>)/gi;
+      const tokenRe = /((?:\*{1,2}|_{1,2})?\[!\[[^\]]*\]\(([^)]+)\)\]\(([^)]+)\)(?:\*{1,2}|_{1,2})?|<a\b[^>]*href=["']([^"']+)["'][^>]*>\s*<img[^>]+src=["']([^"']+)["'][^>]*>\s*<\/a>|!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["'][^>]*>)/gi;
       let m;
       while ((m = tokenRe.exec(rawText)) !== null) {
         if (m[2]) urls.push({ type: 'md', raw: m[0], url: m[2].trim(), linkUrl: (m[3] || '').trim() });
@@ -5706,7 +5779,7 @@ ${cleanBody}`;
 
     function removeOneImageOccurrenceFromText(rawText, targetUrl, occurrenceIndex) {
       let currentOcc = 0;
-      const combinedRe = /(\[!\[[^\]]*\]\(([^)]+)\)\]\([^)]+\)|<a\b[^>]*>\s*<img[^>]+src=["']([^"']+)["'][^>]*>\s*<\/a>|!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["'][^>]*>)/gi;
+      const combinedRe = /((?:\*{1,2}|_{1,2})?\[!\[[^\]]*\]\(([^)]+)\)\]\([^)]+\)(?:\*{1,2}|_{1,2})?|<a\b[^>]*>\s*<img[^>]+src=["']([^"']+)["'][^>]*>\s*<\/a>|!\[[^\]]*\]\(([^)]+)\)|<img[^>]+src=["']([^"']+)["'][^>]*>)/gi;
       return rawText.replace(combinedRe, (fullMatch, _g1, lmdUrl, haUrl, mdUrl, htmlUrl) => {
         const u = (lmdUrl || haUrl || mdUrl || htmlUrl || '').trim();
         if (u === targetUrl) {
@@ -5741,7 +5814,7 @@ ${cleanBody}`;
 
     function setLinkOnImageOccurrenceInText(rawText, targetUrl, occurrenceIndex, linkUrl) {
       let currentOcc = 0;
-      const tokenRe = /(\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)|<a\b[^>]*href=["']([^"']+)["'][^>]*>\s*<img([^>]+)src=["']([^"']+)["']([^>]*)>\s*<\/a>|!\[([^\]]*)\]\(([^)]+)\)|<img([^>]+)src=["']([^"']+)["']([^>]*)>)/gi;
+      const tokenRe = /((?:\*{1,2}|_{1,2})?\[!\[([^\]]*)\]\(([^)]+)\)\]\(([^)]+)\)(?:\*{1,2}|_{1,2})?|<a\b[^>]*href=["']([^"']+)["'][^>]*>\s*<img([^>]+)src=["']([^"']+)["']([^>]*)>\s*<\/a>|!\[([^\]]*)\]\(([^)]+)\)|<img([^>]+)src=["']([^"']+)["']([^>]*)>)/gi;
       return rawText.replace(tokenRe, (full, _all, lmdAlt, lmdImgUrl, _lmdHref, _haHref, haPre, haImgUrl, haPost, mdAlt, mdImgUrl, hPre, hImgUrl, hPost) => {
         const u = (lmdImgUrl || haImgUrl || mdImgUrl || hImgUrl || '').trim();
         if (u !== targetUrl) return full;
@@ -6368,7 +6441,7 @@ ${cleanBody}`;
           sizeSel.value = '';
         };
 
-        // Clicking an image inside the editor selects it so `LINK` can immediately attach a hyperlink to it
+        // Clicking an image inside the editor selects it so `LINK` or `정렬` can immediately style it
         let selectedEditorImg = null;
         surfaceEl.addEventListener('click', (e) => {
           const clickedImg = e.target && e.target.tagName === 'IMG' ? e.target : null;
@@ -6388,6 +6461,135 @@ ${cleanBody}`;
             selectedEditorImg = null;
           }
         });
+
+        // 4-1. 정렬 선택 (왼쪽 / 가운데 / 오른쪽 / 양쪽 — 텍스트 및 이미지 모두 지원)
+        const alignSel = document.createElement('select');
+        alignSel.className = 'rich-tool-select';
+        alignSel.title = '문단 및 이미지 정렬 선택';
+        [
+          { label: '정렬', value: '' },
+          { label: '왼쪽 정렬', value: 'left' },
+          { label: '가운데 정렬', value: 'center' },
+          { label: '오른쪽 정렬', value: 'right' },
+          { label: '양쪽 정렬', value: 'justify' }
+        ].forEach((opt) => {
+          const o = document.createElement('option');
+          o.value = opt.value;
+          o.textContent = opt.label;
+          alignSel.appendChild(o);
+        });
+        alignSel.onmousedown = () => {
+          captureSurfaceSelection();
+        };
+        alignSel.onchange = (e) => {
+          e.stopPropagation();
+          const alignVal = alignSel.value;
+          alignSel.value = '';
+          if (!alignVal) return;
+          surfaceEl.focus();
+
+          // Helper to apply horizontal alignment directly to an <img> (and its parent <a> / block wrapper)
+          const alignTargetImageElement = (imgEl) => {
+            if (!imgEl || !surfaceEl.contains(imgEl)) return;
+            const targetUnit = (imgEl.parentNode && imgEl.parentNode.tagName && imgEl.parentNode.tagName.toLowerCase() === 'a' && surfaceEl.contains(imgEl.parentNode))
+              ? imgEl.parentNode
+              : imgEl;
+            let parentBlock = targetUnit.parentNode;
+            if (parentBlock && parentBlock !== surfaceEl && (parentBlock.tagName.toLowerCase() === 'div' || parentBlock.tagName.toLowerCase() === 'p')) {
+              parentBlock.style.textAlign = alignVal;
+            } else {
+              const wrapper = document.createElement('div');
+              wrapper.style.textAlign = alignVal;
+              targetUnit.parentNode.insertBefore(wrapper, targetUnit);
+              wrapper.appendChild(targetUnit);
+            }
+            if (alignVal === 'center') {
+              imgEl.style.marginLeft = 'auto';
+              imgEl.style.marginRight = 'auto';
+            } else if (alignVal === 'right') {
+              imgEl.style.marginLeft = 'auto';
+              imgEl.style.marginRight = '0';
+            } else {
+              imgEl.style.marginLeft = '0';
+              imgEl.style.marginRight = 'auto';
+            }
+          };
+
+          // Case 1: An image was clicked/selected in the editor
+          if (selectedEditorImg && surfaceEl.contains(selectedEditorImg)) {
+            alignTargetImageElement(selectedEditorImg);
+            surfaceEl.dataset.dirty = '1';
+            ta.value = serializeSurfaceToMarkdown(surfaceEl);
+            return;
+          }
+
+          const sel = window.getSelection();
+          let range = savedRange;
+          if (!range || !surfaceEl.contains(range.commonAncestorContainer)) {
+            if (sel && sel.rangeCount > 0 && surfaceEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+              range = sel.getRangeAt(0);
+            } else {
+              range = document.createRange();
+              range.selectNodeContents(surfaceEl);
+              range.collapse(false);
+            }
+          }
+          if (sel) {
+            sel.removeAllRanges();
+            sel.addRange(range);
+          }
+
+          // Case 2: Selection range spans one or more images
+          if (!range.collapsed) {
+            const frag = range.extractContents();
+            const wrapper = document.createElement('div');
+            wrapper.style.textAlign = alignVal;
+            wrapper.appendChild(frag);
+            range.insertNode(wrapper);
+            wrapper.querySelectorAll('img').forEach(im => alignTargetImageElement(im));
+            surfaceEl.dataset.dirty = '1';
+            ta.value = serializeSurfaceToMarkdown(surfaceEl);
+            return;
+          }
+
+          // Case 3: Collapsed caret inside a block or line
+          let node = range.commonAncestorContainer;
+          if (node.nodeType === Node.TEXT_NODE) node = node.parentNode;
+          if (node && node.tagName && node.tagName.toLowerCase() === 'img') {
+            alignTargetImageElement(node);
+            surfaceEl.dataset.dirty = '1';
+            ta.value = serializeSurfaceToMarkdown(surfaceEl);
+            return;
+          }
+
+          let blockEl = null;
+          let cur = node;
+          while (cur && cur !== surfaceEl) {
+            const tag = cur.tagName ? cur.tagName.toLowerCase() : '';
+            if (tag === 'div' || tag === 'p') {
+              blockEl = cur;
+              break;
+            }
+            cur = cur.parentNode;
+          }
+
+          if (blockEl && surfaceEl.contains(blockEl)) {
+            blockEl.style.textAlign = alignVal;
+            blockEl.querySelectorAll('img').forEach(im => alignTargetImageElement(im));
+          } else {
+            const wrapper = document.createElement('div');
+            wrapper.style.textAlign = alignVal;
+            if (!surfaceEl.textContent.trim() && !surfaceEl.querySelector('img')) {
+              wrapper.textContent = '정렬 텍스트';
+              surfaceEl.appendChild(wrapper);
+            } else {
+              const cmdMap = { left: 'justifyLeft', center: 'justifyCenter', right: 'justifyRight', justify: 'justifyFull' };
+              document.execCommand(cmdMap[alignVal], false, null);
+            }
+          }
+          surfaceEl.dataset.dirty = '1';
+          ta.value = serializeSurfaceToMarkdown(surfaceEl);
+        };
 
         // 5. 하이퍼링크 (텍스트 및 이미지 모두 지원)
         const linkBtn = document.createElement('button');
@@ -6555,6 +6757,7 @@ ${cleanBody}`;
         bar.appendChild(underlineBtn);
         bar.appendChild(fontSel);
         bar.appendChild(sizeSel);
+        bar.appendChild(alignSel);
         bar.appendChild(linkBtn);
         bar.appendChild(imgInsertBtn);
         bar.appendChild(imgInsertInput);
@@ -7041,6 +7244,53 @@ function enforceNewTabLinksAndCleanBg(containerEl) {
           });
         }
       });
+
+      // Absorb stray orphan `](https://...)` / `](https://...)**` right after an image into the image's link
+      const orphanTailRe = /^\s*\]\((https?:\/\/[^\s)]+)\)(?:\*{1,2}|_{1,2})?\s*$/;
+      const walkOrphans = (node) => {
+        if (!node || !node.childNodes) return;
+        Array.from(node.childNodes).forEach((ch) => {
+          walkOrphans(ch);
+          if (ch.nodeType === Node.TEXT_NODE && orphanTailRe.test(ch.textContent || '')) {
+            const m = (ch.textContent || '').match(orphanTailRe);
+            const url = m && m[1] ? m[1].trim() : '';
+            // Look backwards for a preceding img or a>img
+            let prev = ch.previousSibling;
+            while (prev && prev.nodeType === Node.TEXT_NODE && !prev.textContent.trim()) {
+              prev = prev.previousSibling;
+            }
+            if (!prev && ch.parentNode && (ch.parentNode.tagName === 'P' || ch.parentNode.tagName === 'DIV')) {
+              let pPrev = ch.parentNode.previousSibling;
+              while (pPrev && pPrev.nodeType === Node.TEXT_NODE && !pPrev.textContent.trim()) {
+                pPrev = pPrev.previousSibling;
+              }
+              if (pPrev && pPrev.querySelector && pPrev.querySelector('img')) {
+                prev = pPrev.querySelector('img');
+              }
+            }
+            const targetImg = prev && prev.tagName === 'IMG'
+              ? prev
+              : (prev && prev.querySelector ? prev.querySelector('img') : null);
+            if (targetImg && url) {
+              const existingA = targetImg.closest('a');
+              if (existingA) {
+                existingA.href = url;
+                existingA.target = '_blank';
+                existingA.rel = 'noopener noreferrer';
+              } else {
+                const aEl = document.createElement('a');
+                aEl.href = url;
+                aEl.target = '_blank';
+                aEl.rel = 'noopener noreferrer';
+                targetImg.parentNode.insertBefore(aEl, targetImg);
+                aEl.appendChild(targetImg);
+              }
+              ch.remove();
+            }
+          }
+        });
+      };
+      walkOrphans(containerEl);
     }
 
 function extractAllYouTubeIdsFromText(rawText) {

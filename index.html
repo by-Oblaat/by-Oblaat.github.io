@@ -2373,7 +2373,13 @@
       flex-direction: column;
       align-items: center;
       gap: 8px;
-      transition: margin-top 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: margin-top 1.05s cubic-bezier(0.16, 1, 0.3, 1),
+                  opacity 0.25s ease;
+    }
+    body.plus-music-mode .main-banner-wrap,
+    body.detail-view-active .main-banner-wrap,
+    body.non-all-filter .main-banner-wrap {
+      display: none !important;
     }
     body.lp-disc-extended .main-banner-wrap {
       margin-top: 82px;
@@ -3312,6 +3318,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
         }
 
         const activeFilter = document.querySelector('.filter-btn.active')?.dataset.label?.trim().toUpperCase() || 'ALL';
+        document.body.classList.toggle('non-all-filter', activeFilter !== 'ALL');
         filteredPosts = allPosts.filter(p => matchesCategory(p, activeFilter));
         if (currentIndex >= filteredPosts.length) {
           currentIndex = Math.max(0, filteredPosts.length - 1);
@@ -3429,6 +3436,8 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
           btn.classList.add('active');
           const label = btn.dataset.label.trim().toUpperCase();
           currentIndex = 0;
+          document.body.classList.remove('detail-view-active');
+          document.body.classList.toggle('non-all-filter', label !== 'ALL');
 
           if (label === 'PLUS') {
             const ps = document.querySelector('.player-stage');
@@ -3497,7 +3506,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
         });
         slot.addEventListener('mouseleave', () => {
           if (!isPlaying && idx === currentIndex) {
-            document.body.classList.remove('lp-disc-extended');
+            document.body.classList.remove('lp-disc-extended', 'detail-view-active');
           }
         });
 
@@ -3538,7 +3547,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
 
     function startPlayerSequence(slot, idx = currentIndex) {
       resetPlayerAnimation();
-      document.body.classList.add('lp-disc-extended');
+      document.body.classList.add('lp-disc-extended', 'detail-view-active');
       isPlaying = true;
 
       const showcaseRow = document.getElementById('showcaseRow');

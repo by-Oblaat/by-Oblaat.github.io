@@ -2522,10 +2522,10 @@
       <!-- 메인 배너 및 클릭 복사 주소 -->
       <div class="main-banner-wrap" id="mainBannerWrap">
         <div class="main-banner-box">
-          <img src="https://raw.githubusercontent.com/by-Oblaat/by-Oblaat.github.io/main/banner.jpg" alt="Love the Loveless Banner" />
+          <img src="https://github.com/by-Oblaat/by-Oblaat.github.io/blob/main/banner.jpg?raw=true" alt="Love the Loveless Banner" />
         </div>
-        <button type="button" class="banner-copy-btn" id="bannerCopyBtn" data-copy-url="https://by-oblaat.github.io/" title="클릭하여 배너 주소 복사">
-          <span id="bannerCopyText">LINK COPY</span>
+        <button type="button" class="banner-copy-btn" id="bannerCopyBtn" data-copy-url="https://github.com/by-Oblaat/by-Oblaat.github.io/blob/main/banner.jpg?raw=true" title="클릭하여 배너 이미지 주소 복사">
+          <span id="bannerCopyText">BANNER COPY</span>
         </button>
       </div>
 
@@ -7431,7 +7431,7 @@ function extractAllYouTubeIdsFromText(rawText) {
     if (bannerCopyBtn && bannerCopyText) {
       bannerCopyBtn.addEventListener('click', async (e) => {
         e.stopPropagation();
-        const urlToCopy = bannerCopyBtn.dataset.copyUrl || 'https://by-oblaat.github.io/';
+        const urlToCopy = bannerCopyBtn.dataset.copyUrl || 'https://github.com/by-Oblaat/by-Oblaat.github.io/blob/main/banner.jpg?raw=true';
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
             await navigator.clipboard.writeText(urlToCopy);
@@ -7444,13 +7444,13 @@ function extractAllYouTubeIdsFromText(rawText) {
             tempInput.remove();
           }
           bannerCopyBtn.classList.add('copied');
-          bannerCopyText.textContent = 'COPIED · 주소가 복사되었습니다';
+          bannerCopyText.textContent = 'COPIED · 배너 주소가 복사되었습니다';
           setTimeout(() => {
             bannerCopyBtn.classList.remove('copied');
-            bannerCopyText.textContent = 'LINK COPY';
+            bannerCopyText.textContent = 'BANNER COPY';
           }, 1600);
         } catch (err) {
-          bannerCopyText.textContent = 'LINK COPY';
+          bannerCopyText.textContent = 'BANNER COPY';
         }
       });
     }

@@ -48,7 +48,8 @@
 
     .lp-slot, .carousel-stage, .global-header, .writer-overlay,
     .player-control-card, .ctrl-buttons, .ctrl-btn, .ctrl-progress-wrap,
-    .mini-track-popover, .mini-track-row, .active-turntable-stage {
+    .mini-track-popover, .mini-track-row, .active-turntable-stage,
+    .main-banner-box img, .banner-copy-btn {
       pointer-events: auto;
     }
 
@@ -2360,6 +2361,73 @@
       .detail-drawer { max-width: 100%; }
       .image-frame { min-height: 200px; }
     }
+
+    /* =========================================
+       [메인 배너 영역] LP 스테이지 하단 배치 및 클릭 복사
+       ========================================= */
+    .main-banner-wrap {
+      width: 100%;
+      max-width: 546px;
+      margin: 14px auto 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: margin-top 1.05s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    body.lp-disc-extended .main-banner-wrap {
+      margin-top: 82px;
+    }
+    body.lp-disc-extended .site-signature-footer {
+      margin-top: 14px;
+    }
+    .main-banner-box {
+      width: 200px;
+      max-width: 100%;
+      overflow: hidden;
+      border-radius: 6px;
+      line-height: 0;
+    }
+    .main-banner-box img {
+      width: 200px;
+      max-width: 100%;
+      height: 40px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+    .banner-copy-btn {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 2px 6px;
+      font-family: 'Gowun Batang', serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.12em;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s ease, opacity 0.2s ease;
+    }
+    .banner-copy-btn:hover,
+    .banner-copy-btn.copied {
+      color: var(--line-blue);
+      background: transparent;
+    }
+    @media (max-width: 680px) {
+      .main-banner-wrap {
+        max-width: 100%;
+        margin: 12px auto 4px;
+      }
+      body.lp-disc-extended .main-banner-wrap {
+        margin-top: 84px;
+      }
+      body.lp-disc-extended .site-signature-footer {
+        margin-top: 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2449,6 +2517,16 @@
             </div>
           </aside>
         </div>
+      </div>
+
+      <!-- 메인 배너 및 클릭 복사 주소 -->
+      <div class="main-banner-wrap" id="mainBannerWrap">
+        <div class="main-banner-box">
+          <img src="https://raw.githubusercontent.com/by-Oblaat/by-Oblaat.github.io/main/banner.jpg" alt="Love the Loveless Banner" />
+        </div>
+        <button type="button" class="banner-copy-btn" id="bannerCopyBtn" data-copy-url="https://by-oblaat.github.io/" title="클릭하여 배너 주소 복사">
+          <span id="bannerCopyText">LINK COPY</span>
+        </button>
       </div>
 
       <!-- '+' 전용 플레이리스트 음악 추가 박스 -->
@@ -7347,6 +7425,35 @@ function extractAllYouTubeIdsFromText(rawText) {
     ['pointerdown', 'keydown'].forEach((evtName) => {
       document.addEventListener(evtName, retryActiveAudioAfterGesture, { passive: true });
     });
+
+    const bannerCopyBtn = document.getElementById('bannerCopyBtn');
+    const bannerCopyText = document.getElementById('bannerCopyText');
+    if (bannerCopyBtn && bannerCopyText) {
+      bannerCopyBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const urlToCopy = bannerCopyBtn.dataset.copyUrl || 'https://by-oblaat.github.io/';
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(urlToCopy);
+          } else {
+            const tempInput = document.createElement('input');
+            tempInput.value = urlToCopy;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            tempInput.remove();
+          }
+          bannerCopyBtn.classList.add('copied');
+          bannerCopyText.textContent = 'COPIED · 주소가 복사되었습니다';
+          setTimeout(() => {
+            bannerCopyBtn.classList.remove('copied');
+            bannerCopyText.textContent = 'LINK COPY';
+          }, 1600);
+        } catch (err) {
+          bannerCopyText.textContent = 'LINK COPY';
+        }
+      });
+    }
 
     initRichToolbars();
     fetchPosts();

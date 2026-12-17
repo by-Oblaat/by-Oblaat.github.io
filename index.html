@@ -49,7 +49,11 @@
     .lp-slot, .carousel-stage, .global-header, .writer-overlay,
     .player-control-card, .ctrl-buttons, .ctrl-btn, .ctrl-progress-wrap,
     .mini-track-popover, .mini-track-row, .active-turntable-stage,
-    .main-banner-box img, .banner-copy-btn {
+    .main-banner-box img, .banner-copy-btn,
+    .banner-gallery-section, .banner-gallery-grid, .banner-gallery-card,
+    .banner-gallery-card img, .banner-gallery-card a, .banner-card-del-btn,
+    .banner-hidden-toggle, .banner-upload-panel, .banner-upload-input,
+    .banner-upload-btn {
       pointer-events: auto;
     }
 
@@ -793,11 +797,15 @@
       border: none;
       font-family: 'Gowun Batang', serif;
       font-size: 0.95rem;
-      color: var(--text-sub);
+      color: transparent;
       cursor: pointer;
       padding: 0 3px 0 0;
       line-height: 1;
-      transition: color 0.2s ease, transform 0.2s ease;
+      transition: color 0.25s ease, transform 0.2s ease;
+      user-select: none;
+    }
+    body.owner-unlocked .comment-dash-edit-btn {
+      color: #c8cdd8;
     }
     .comment-dash-edit-btn:hover,
     .comment-dash-edit-btn.active {
@@ -915,17 +923,22 @@
       font-weight: 500;
     }
 
-    /* 스레드 + 클릭 시 인라인 수정 UI */
+    /* 스레드 ✧ 클릭 시 인라인 수정 UI (평소 숨김) */
     .thread-date {
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       user-select: none;
-      transition: color 0.2s ease;
+      color: transparent;
+      transition: color 0.25s ease;
+    }
+    body.owner-unlocked .thread-date,
+    .thread-header-row:hover .thread-date {
+      color: #c8cdd8;
     }
     .thread-date:hover {
-      color: var(--line-blue);
+      color: var(--line-blue) !important;
       font-weight: 600;
     }
     .thread-edit-box {
@@ -1405,15 +1418,20 @@
       border: none;
       font-family: 'Gowun Batang', serif;
       font-size: 0.82rem;
-      color: var(--text-sub);
+      color: transparent;
       cursor: pointer;
       padding: 0 3px;
       line-height: 1;
-      transition: color 0.2s ease;
+      user-select: none;
+      transition: color 0.25s ease;
+    }
+    body.owner-unlocked .thread-reply-btn,
+    .thread-header-row:hover .thread-reply-btn {
+      color: #c8cdd8;
     }
     .thread-reply-btn:hover,
     .thread-reply-btn.active {
-      color: var(--line-blue);
+      color: var(--line-blue) !important;
       font-weight: 700;
     }
     .thread-child-count {
@@ -1542,7 +1560,7 @@
       margin-top: 0;
       background: none;
       border: none;
-      color: var(--text-sub);
+      color: transparent;
       padding: 0 3px 0 0;
       font-size: 0.95rem;
       line-height: 1;
@@ -1550,8 +1568,12 @@
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      transition: color 0.2s ease, transform 0.2s ease;
+      transition: color 0.25s ease, transform 0.2s ease;
       font-family: 'Gowun Batang', serif;
+      user-select: none;
+    }
+    body.owner-unlocked .thread-open-plus-btn {
+      color: #c8cdd8;
     }
     .thread-open-plus-btn:hover,
     .thread-open-plus-btn.active {
@@ -2384,8 +2406,11 @@
     body.lp-disc-extended .main-banner-wrap {
       margin-top: 82px;
     }
-    body.lp-disc-extended .site-signature-footer {
+    body.lp-disc-extended:not(.non-all-filter):not(.detail-view-active):not(.plus-music-mode) .site-signature-footer {
       margin-top: 14px;
+    }
+    body.lp-disc-extended.non-all-filter .site-signature-footer {
+      margin-top: 82px;
     }
     .main-banner-box {
       width: 200px;
@@ -2430,8 +2455,217 @@
       body.lp-disc-extended .main-banner-wrap {
         margin-top: 84px;
       }
-      body.lp-disc-extended .site-signature-footer {
+      body.lp-disc-extended:not(.non-all-filter):not(.detail-view-active):not(.plus-music-mode) .site-signature-footer {
         margin-top: 14px;
+      }
+      body.lp-disc-extended.non-all-filter .site-signature-footer {
+        margin-top: 96px;
+      }
+    }
+
+    /* =========================================
+       [배너 전시 공간] 마지막 메뉴(✧ / PLUS) 전용 심플 배너 갤러리
+       ========================================= */
+    .banner-gallery-section {
+      display: none;
+      width: 100%;
+      max-width: 546px;
+      margin: 10px auto 24px;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: lpCoverFadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    body.plus-banner-mode .banner-gallery-section {
+      display: flex;
+    }
+    body.plus-banner-mode .showcase-row,
+    body.plus-banner-mode .detail-drawer,
+    body.plus-banner-mode .main-banner-wrap,
+    body.plus-banner-mode .plus-quick-add-box {
+      display: none !important;
+    }
+    .banner-gallery-header {
+      width: 100%;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 2px;
+      border-bottom: none;
+    }
+    .banner-hidden-toggle {
+      background: transparent;
+      border: none;
+      color: transparent;
+      font-size: 0.92rem;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+      transition: color 0.25s ease;
+      font-family: 'Gowun Batang', serif;
+      user-select: none;
+    }
+    .banner-hidden-toggle:hover,
+    body.owner-unlocked .banner-hidden-toggle,
+    .banner-hidden-toggle.is-open {
+      color: #c8cdd8;
+    }
+    .banner-hidden-toggle:hover,
+    .banner-hidden-toggle.is-open {
+      color: var(--line-blue);
+    }
+
+    .banner-upload-panel {
+      display: none;
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #e2e6ef;
+      border-radius: 10px;
+      background: #fafbff;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .banner-upload-panel.open {
+      display: flex;
+      animation: lpCoverFadeIn 0.3s ease forwards;
+    }
+    .banner-upload-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .banner-upload-input {
+      width: 100%;
+      border: 1px solid #dcdcdc;
+      background: #ffffff;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-family: 'Gowun Batang', serif;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      outline: none;
+    }
+    .banner-upload-input:focus {
+      border-color: var(--line-blue);
+    }
+    .banner-upload-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .banner-upload-status {
+      font-size: 0.74rem;
+      color: var(--line-orange);
+      min-height: 14px;
+    }
+    .banner-upload-btn {
+      background: var(--text-main);
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: 'Gowun Batang', serif;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+    .banner-upload-btn:hover {
+      opacity: 0.88;
+    }
+    .banner-upload-btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .banner-gallery-grid {
+      width: 100%;
+      max-width: 424px;
+      display: grid;
+      grid-template-columns: repeat(2, 200px);
+      justify-content: center;
+      align-items: center;
+      gap: 12px 14px;
+      padding: 6px 0;
+    }
+    .banner-gallery-card {
+      position: relative;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 200px;
+      height: 40px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #fafafa;
+      border: 1px solid #eceef4;
+      transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .banner-gallery-card:hover {
+      border-color: var(--line-blue);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(107, 158, 255, 0.14);
+    }
+    .banner-gallery-card a {
+      display: block;
+      width: 100%;
+      height: 100%;
+      line-height: 0;
+    }
+    .banner-gallery-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      margin: 0;
+      pointer-events: auto;
+    }
+    .banner-card-del-btn {
+      display: none;
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(26, 26, 26, 0.72);
+      color: #ffffff;
+      font-size: 0.65rem;
+      line-height: 1;
+      cursor: pointer;
+      z-index: 5;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Gowun Batang', serif;
+    }
+    body.owner-unlocked .banner-gallery-card:hover .banner-card-del-btn,
+    .banner-upload-panel.open ~ .banner-gallery-grid .banner-gallery-card:hover .banner-card-del-btn {
+      display: flex;
+    }
+    .banner-empty-msg {
+      grid-column: 1 / -1;
+      width: 100%;
+      text-align: center;
+      font-size: 0.82rem;
+      color: #999999;
+      padding: 36px 0;
+      letter-spacing: 0.06em;
+    }
+    @media (max-width: 680px) {
+      .banner-gallery-section {
+        max-width: 100%;
+        padding: 0 4px;
+      }
+      .banner-gallery-grid {
+        grid-template-columns: repeat(2, minmax(0, 200px));
+        gap: 10px;
+      }
+      .banner-gallery-card {
+        width: 100%;
+        max-width: 200px;
       }
     }
   </style>
@@ -2455,7 +2689,7 @@
         <button type="button" class="filter-btn active" data-label="ALL">ALL</button>
         <button type="button" class="filter-btn" data-label="LOVE">LOVE</button>
         <button type="button" class="filter-btn" data-label="MADE">MADE</button>
-        <button type="button" class="filter-btn" data-label="PLUS" title="음악 전용 트랙 리스트">✧</button>
+        <button type="button" class="filter-btn" data-label="PLUS" title="배너 전시 공간">✧</button>
       </div>
     </header>
 
@@ -2534,6 +2768,26 @@
           <span id="bannerCopyText">BANNER COPY</span>
         </button>
       </div>
+
+      <!-- 마지막 메뉴(✧ / PLUS) 전용: 배너 전시 공간 -->
+      <section class="banner-gallery-section" id="bannerGallerySection" aria-label="배너 전시 공간">
+        <div class="banner-gallery-header">
+          <button type="button" class="banner-hidden-toggle" id="bannerHiddenToggleBtn" title="배너 등록">+</button>
+        </div>
+
+        <div class="banner-upload-panel" id="bannerUploadPanel">
+          <div class="banner-upload-row">
+            <input type="text" class="banner-upload-input" id="bannerImgPathInput" placeholder="배너 이미지 경로 (예: https://.../banner.jpg 또는 ./banner.jpg)" />
+            <input type="text" class="banner-upload-input" id="bannerSiteUrlInput" placeholder="사이트 주소 (예: https://example.com)" />
+          </div>
+          <div class="banner-upload-actions">
+            <span class="banner-upload-status" id="bannerUploadStatus"></span>
+            <button type="button" class="banner-upload-btn" id="bannerRegisterBtn">등록하기</button>
+          </div>
+        </div>
+
+        <div class="banner-gallery-grid" id="bannerGalleryGrid"></div>
+      </section>
 
       <!-- '+' 전용 플레이리스트 음악 추가 박스 -->
       <div class="plus-quick-add-box" id="plusQuickAddBox">
@@ -3442,10 +3696,12 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
           if (label === 'PLUS') {
             const ps = document.querySelector('.player-stage');
             if (ps) ps.classList.remove('category-enter');
-            filteredPosts = [...plusPlaylistTracks];
-            activatePlusMusicView();
-          } else {
+            resetPlayerAnimation();
             document.body.classList.remove('plus-music-mode');
+            document.body.classList.add('plus-banner-mode');
+            renderBannerGallery();
+          } else {
+            document.body.classList.remove('plus-music-mode', 'plus-banner-mode');
             syncPlusDynamicHeight();
             filteredPosts = allPosts.filter(p => matchesCategory(p, label));
             rebuildAll();
@@ -7464,8 +7720,211 @@ function extractAllYouTubeIdsFromText(rawText) {
       });
     }
 
+
+    /* =========================================
+       [배너 전시 공간] 등록 / 삭제 / 렌더링 (localStorage + GitHub 연동)
+       ========================================= */
+    const BANNER_GALLERY_PATH = "banners/banners.json";
+    const BANNER_CACHE_KEY = "oblaat_banner_gallery_cache";
+    let bannerGalleryItems = [];
+    let bannerFileSha = null;
+
+    function loadBannersFromLocal() {
+      const cached = safeGetStorage(BANNER_CACHE_KEY);
+      if (cached) {
+        try {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+      }
+      return [];
+    }
+
+    async function fetchBannerGallery() {
+      bannerGalleryItems = loadBannersFromLocal();
+      try {
+        const activeToken = (ghTokenInput && ghTokenInput.value.trim()) || safeGetStorage('oblaat_gh_token') || '';
+        const headers = buildGhAuthHeader(activeToken);
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${BANNER_GALLERY_PATH}?_t=${Date.now()}`, { headers });
+        if (res.ok) {
+          const fileData = await res.json();
+          bannerFileSha = fileData.sha || null;
+          const decoded = decodeURIComponent(escape(atob((fileData.content || '').replace(/\n/g, ''))));
+          const parsed = JSON.parse(decoded);
+          if (Array.isArray(parsed)) {
+            bannerGalleryItems = parsed;
+            safeSetStorage(BANNER_CACHE_KEY, JSON.stringify(parsed));
+          }
+        }
+      } catch (e) {}
+      renderBannerGallery();
+    }
+
+    async function saveBannerGalleryToGitHub(items, token) {
+      const jsonStr = JSON.stringify(items, null, 2);
+      const base64Utf8 = btoa(unescape(encodeURIComponent(jsonStr)));
+      try {
+        const headRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${BANNER_GALLERY_PATH}?_t=${Date.now()}`, {
+          headers: buildGhAuthHeader(token)
+        });
+        if (headRes.ok) {
+          const headJson = await headRes.json();
+          bannerFileSha = headJson.sha || bannerFileSha;
+        }
+      } catch (e) {}
+
+      const bodyObj = {
+        message: 'update banner gallery',
+        content: base64Utf8
+      };
+      if (bannerFileSha) bodyObj.sha = bannerFileSha;
+
+      const putRes = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/${BANNER_GALLERY_PATH}`, {
+        method: 'PUT',
+        headers: {
+          ...buildGhAuthHeader(token),
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(bodyObj)
+      });
+      if (!putRes.ok) throw new Error('GitHub 저장 실패');
+      const putJson = await putRes.json();
+      if (putJson && putJson.content && putJson.content.sha) {
+        bannerFileSha = putJson.content.sha;
+      }
+    }
+
+    function normalizeSiteUrl(rawUrl) {
+      const u = (rawUrl || '').trim();
+      if (!u) return '';
+      if (/^https?:\/\//i.test(u) || u.startsWith('./') || u.startsWith('/')) return u;
+      return `https://${u}`;
+    }
+
+    function renderBannerGallery() {
+      const grid = document.getElementById('bannerGalleryGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      if (!Array.isArray(bannerGalleryItems) || bannerGalleryItems.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'banner-empty-msg';
+        empty.textContent = '등록된 배너가 없습니다.';
+        grid.appendChild(empty);
+        return;
+      }
+
+      bannerGalleryItems.forEach((item, idx) => {
+        if (!item || !item.img) return;
+        const card = document.createElement('div');
+        card.className = 'banner-gallery-card';
+
+        const link = document.createElement('a');
+        link.href = normalizeSiteUrl(item.url) || '#';
+        if (item.url) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.title = item.url;
+        }
+
+        const img = document.createElement('img');
+        img.src = item.img;
+        img.alt = item.url || `banner ${idx + 1}`;
+        link.appendChild(img);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'banner-card-del-btn';
+        delBtn.title = '배너 삭제';
+        delBtn.textContent = '✕';
+        delBtn.onclick = async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!confirm('이 배너를 삭제할까요?')) return;
+          bannerGalleryItems.splice(idx, 1);
+          safeSetStorage(BANNER_CACHE_KEY, JSON.stringify(bannerGalleryItems));
+          renderBannerGallery();
+
+          const token = (ghTokenInput && ghTokenInput.value.trim()) || safeGetStorage('oblaat_gh_token') || '';
+          if (token) {
+            try { await saveBannerGalleryToGitHub(bannerGalleryItems, token); } catch (err) {}
+          }
+        };
+
+        card.appendChild(link);
+        card.appendChild(delBtn);
+        grid.appendChild(card);
+      });
+    }
+
+    const bannerHiddenToggleBtn = document.getElementById('bannerHiddenToggleBtn');
+    const bannerUploadPanel = document.getElementById('bannerUploadPanel');
+    const bannerImgPathInput = document.getElementById('bannerImgPathInput');
+    const bannerSiteUrlInput = document.getElementById('bannerSiteUrlInput');
+    const bannerRegisterBtn = document.getElementById('bannerRegisterBtn');
+    const bannerUploadStatus = document.getElementById('bannerUploadStatus');
+
+    if (bannerHiddenToggleBtn && bannerUploadPanel) {
+      bannerHiddenToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = bannerUploadPanel.classList.toggle('open');
+        bannerHiddenToggleBtn.classList.toggle('is-open', isOpen);
+        if (isOpen && bannerImgPathInput) bannerImgPathInput.focus();
+      });
+    }
+
+    if (bannerRegisterBtn) {
+      bannerRegisterBtn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const imgPath = (bannerImgPathInput && bannerImgPathInput.value.trim()) || '';
+        const siteUrl = (bannerSiteUrlInput && bannerSiteUrlInput.value.trim()) || '';
+
+        if (!imgPath) {
+          if (bannerUploadStatus) bannerUploadStatus.textContent = '배너 이미지 경로를 입력해 주세요.';
+          return;
+        }
+        if (!siteUrl) {
+          if (bannerUploadStatus) bannerUploadStatus.textContent = '사이트 주소를 입력해 주세요.';
+          return;
+        }
+
+        bannerRegisterBtn.disabled = true;
+        if (bannerUploadStatus) bannerUploadStatus.textContent = '등록 중...';
+
+        bannerGalleryItems.push({
+          img: imgPath,
+          url: normalizeSiteUrl(siteUrl),
+          created_at: new Date().toISOString()
+        });
+        safeSetStorage(BANNER_CACHE_KEY, JSON.stringify(bannerGalleryItems));
+        renderBannerGallery();
+
+        let syncedToGh = false;
+        const token = (ghTokenInput && ghTokenInput.value.trim()) || safeGetStorage('oblaat_gh_token') || '';
+        if (token) {
+          try {
+            await saveBannerGalleryToGitHub(bannerGalleryItems, token);
+            syncedToGh = true;
+          } catch (err) {
+            syncedToGh = false;
+          }
+        }
+
+        if (bannerImgPathInput) bannerImgPathInput.value = '';
+        if (bannerSiteUrlInput) bannerSiteUrlInput.value = '';
+        bannerRegisterBtn.disabled = false;
+        if (bannerUploadStatus) {
+          bannerUploadStatus.textContent = syncedToGh
+            ? '배너가 등록 및 GitHub에 저장되었습니다.'
+            : '배너가 등록되었습니다. (현재 브라우저 저장)';
+          setTimeout(() => { if (bannerUploadStatus) bannerUploadStatus.textContent = ''; }, 2000);
+        }
+      });
+    }
+
     initRichToolbars();
     fetchPosts();
+    fetchBannerGallery();
   </script>
 </body>
 </html>

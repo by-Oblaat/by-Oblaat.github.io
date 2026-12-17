@@ -2685,9 +2685,8 @@
     <header class="global-header">
       <h1 id="secretTrigger" title="클릭 시 페이지 새로고침">Love the Loveless</h1>
       <div class="filter-bar" id="filterBar">
-        <button type="button" class="filter-btn" id="openAdminStarBtn" data-action="admin" title="트랙 관리 및 GitHub 토큰 설정">✧</button>
-        <button type="button" class="filter-btn active" data-label="ALL">ALL</button>
-        <button type="button" class="filter-btn" data-label="LOVE">LOVE</button>
+        <button type="button" class="filter-btn" data-label="MUSIC" title="플레이리스트">✧</button>
+        <button type="button" class="filter-btn active" data-label="LOVE">LOVE</button>
         <button type="button" class="filter-btn" data-label="MADE">MADE</button>
         <button type="button" class="filter-btn" data-label="PLUS" title="배너 전시 공간">✧</button>
       </div>
@@ -2876,7 +2875,7 @@
     </main>
     <footer class="site-signature-footer" id="siteSignatureFooter">
       <div class="signature-quote">Fleeting tales wrapped in 0.01mm of translucence, ready to dissolve into nothing.</div>
-      <div class="signature-brand">OBLAAT.</div>
+      <button type="button" class="signature-brand" id="openAdminFooterBtn" title="트랙 관리 및 GitHub 토큰 설정" style="background:none;border:none;padding:0;font-family:inherit;cursor:pointer;">OBLAAT.</button>
     </footer>
   </div>
 
@@ -3571,7 +3570,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
           ];
         }
 
-        const activeFilter = document.querySelector('.filter-btn.active')?.dataset.label?.trim().toUpperCase() || 'ALL';
+        const activeFilter = document.querySelector('.filter-btn.active')?.dataset.label?.trim().toUpperCase() || 'LOVE';
         document.body.classList.toggle('non-all-filter', activeFilter !== 'ALL');
         filteredPosts = allPosts.filter(p => matchesCategory(p, activeFilter));
         if (currentIndex >= filteredPosts.length) {
@@ -3693,7 +3692,13 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
           document.body.classList.remove('detail-view-active');
           document.body.classList.toggle('non-all-filter', label !== 'ALL');
 
-          if (label === 'PLUS') {
+          if (label === 'MUSIC') {
+            const ps = document.querySelector('.player-stage');
+            if (ps) ps.classList.remove('category-enter');
+            document.body.classList.remove('plus-banner-mode');
+            filteredPosts = [...plusPlaylistTracks];
+            activatePlusMusicView();
+          } else if (label === 'PLUS') {
             const ps = document.querySelector('.player-stage');
             if (ps) ps.classList.remove('category-enter');
             resetPlayerAnimation();
@@ -4058,7 +4063,7 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
         syncPlusDynamicHeight();
         return;
       }
-      const isPlusList = document.body.classList.contains('plus-music-mode') || Boolean(document.querySelector('.filter-btn[data-label="PLUS"]')?.classList.contains('active'));
+      const isPlusList = document.body.classList.contains('plus-music-mode') || Boolean(document.querySelector('.filter-btn[data-label="MUSIC"]')?.classList.contains('active'));
       popover.innerHTML = filteredPosts.map((post, idx) => `
         <div class="mini-track-row ${idx === currentIndex ? 'active' : ''}" data-idx="${idx}" style="${isPlusList ? 'display:flex;justify-content:space-between;align-items:center;' : ''}">
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;">${idx + 1}. ${post.title}</span>
@@ -5675,9 +5680,9 @@ function syncOwnerAccessState() {
         window.location.href = window.location.pathname + window.location.search;
       };
     }
-    const openAdminStarBtn = document.getElementById('openAdminStarBtn');
-    if (openAdminStarBtn) {
-      openAdminStarBtn.onclick = (e) => {
+    const openAdminFooterBtn = document.getElementById('openAdminFooterBtn');
+    if (openAdminFooterBtn) {
+      openAdminFooterBtn.onclick = (e) => {
         e.stopPropagation();
         openWriterModal();
       };
@@ -5779,7 +5784,7 @@ ${cleanBody}`;
             body: JSON.stringify({ body: updatedBody })
           });
         }
-        const activeFilter = document.querySelector('.filter-btn.active')?.dataset.label?.trim().toUpperCase() || 'ALL';
+        const activeFilter = document.querySelector('.filter-btn.active')?.dataset.label?.trim().toUpperCase() || 'LOVE';
         filteredPosts = allPosts.filter(p => matchesCategory(p, activeFilter));
         rebuildAll();
       } catch (err) {

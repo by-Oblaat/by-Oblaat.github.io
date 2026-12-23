@@ -2399,18 +2399,16 @@
                   opacity 0.25s ease;
     }
     body.plus-music-mode .main-banner-wrap,
+    body.plus-banner-mode .main-banner-wrap,
     body.detail-view-active .main-banner-wrap,
-    body.non-all-filter .main-banner-wrap {
+    body.banner-dismissed .main-banner-wrap {
       display: none !important;
     }
     body.lp-disc-extended .main-banner-wrap {
       margin-top: 82px;
     }
-    body.lp-disc-extended:not(.non-all-filter):not(.detail-view-active):not(.plus-music-mode) .site-signature-footer {
+    body.lp-disc-extended .site-signature-footer {
       margin-top: 14px;
-    }
-    body.lp-disc-extended.non-all-filter .site-signature-footer {
-      margin-top: 82px;
     }
     .main-banner-box {
       width: 200px;
@@ -2455,11 +2453,8 @@
       body.lp-disc-extended .main-banner-wrap {
         margin-top: 84px;
       }
-      body.lp-disc-extended:not(.non-all-filter):not(.detail-view-active):not(.plus-music-mode) .site-signature-footer {
+      body.lp-disc-extended .site-signature-footer {
         margin-top: 14px;
-      }
-      body.lp-disc-extended.non-all-filter .site-signature-footer {
-        margin-top: 96px;
       }
     }
 
@@ -3695,18 +3690,21 @@ const PLUS_PLAYLIST_PATH = "playlist/plus_tracks.json";
           if (label === 'MUSIC') {
             const ps = document.querySelector('.player-stage');
             if (ps) ps.classList.remove('category-enter');
-            document.body.classList.remove('plus-banner-mode');
+            document.body.classList.remove('plus-banner-mode', 'banner-dismissed');
             filteredPosts = [...plusPlaylistTracks];
             activatePlusMusicView();
           } else if (label === 'PLUS') {
             const ps = document.querySelector('.player-stage');
             if (ps) ps.classList.remove('category-enter');
             resetPlayerAnimation();
-            document.body.classList.remove('plus-music-mode');
+            document.body.classList.remove('plus-music-mode', 'banner-dismissed');
             document.body.classList.add('plus-banner-mode');
             renderBannerGallery();
           } else {
             document.body.classList.remove('plus-music-mode', 'plus-banner-mode');
+            if (label === 'MADE' || label === 'LOVE') {
+              document.body.classList.add('banner-dismissed');
+            }
             syncPlusDynamicHeight();
             filteredPosts = allPosts.filter(p => matchesCategory(p, label));
             rebuildAll();

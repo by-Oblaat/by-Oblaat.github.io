@@ -6646,18 +6646,64 @@ ${cleanBody}`;
 
         surfaceEl.addEventListener('paste', (e) => {
           const items = e.clipboardData && e.clipboardData.items;
-          if (!items) return;
-          const imgFiles = [];
-          for (let i = 0; i < items.length; i++) {
-            if (items[i].type && items[i].type.startsWith('image/')) {
-              const f = items[i].getAsFile();
-              if (f) imgFiles.push(f);
+          if (items) {
+            const imgFiles = [];
+            for (let i = 0; i < items.length; i++) {
+              if (items[i].type && items[i].type.startsWith('image/')) {
+                const f = items[i].getAsFile();
+                if (f) imgFiles.push(f);
+              }
+            }
+            if (imgFiles.length > 0) {
+              e.preventDefault();
+              captureSurfaceSelection();
+              handleInlineImageFiles(imgFiles);
+              return;
             }
           }
-          if (imgFiles.length > 0) {
+
+          // 외부 텍스트 붙여넣기 시 원래 서식 제거 후 홈페이지 기본 폰트(고운바탕)로 삽입
+          const plainText = e.clipboardData && e.clipboardData.getData('text/plain');
+          if (typeof plainText === 'string') {
             e.preventDefault();
             captureSurfaceSelection();
-            handleInlineImageFiles(imgFiles);
+
+            const sel = window.getSelection();
+            let range = savedRange;
+            if (!range || !surfaceEl.contains(range.commonAncestorContainer)) {
+              if (sel && sel.rangeCount > 0 && surfaceEl.contains(sel.getRangeAt(0).commonAncestorContainer)) {
+                range = sel.getRangeAt(0);
+              } else {
+                range = document.createRange();
+                range.selectNodeContents(surfaceEl);
+                range.collapse(false);
+              }
+            }
+            if (!range.collapsed) range.deleteContents();
+
+            const normalized = plainText.replace(/\r\n/g, '\n');
+            const lines = normalized.split('\n');
+            const frag = document.createDocumentFragment();
+
+            lines.forEach((line, idx) => {
+              if (idx > 0) frag.appendChild(document.createElement('br'));
+              const span = document.createElement('span');
+              span.style.fontFamily = "'Gowun Batang', serif";
+              span.textContent = line;
+              frag.appendChild(span);
+            });
+
+            range.insertNode(frag);
+            range.collapse(false);
+            if (sel) {
+              sel.removeAllRanges();
+              sel.addRange(range);
+            }
+            savedRange = range.cloneRange();
+
+            surfaceEl.dataset.dirty = '1';
+            ta.value = serializeSurfaceToMarkdown(surfaceEl);
+            notifyAttachedLists();
           }
         });
 
